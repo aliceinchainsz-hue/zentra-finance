@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zentra Finance — İçe/Dışa Aktar</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="interop-page">
+  <h1>İçe / Dışa Aktar <small>(zentra-interop v1)</small></h1>
+  <p>Önce ana ekrandan giriş yapın. Biçim: <code>docs/INTEROP_FORMAT.md</code>. <a href="/">Ana ekrana dön</a></p>
+  <p id="status" role="status" aria-live="polite">Oturum denetleniyor…</p>
+  <label>Şirket <select id="company" disabled></select></label>
+  <section aria-labelledby="export-title">
+    <h2 id="export-title">Dışa aktar</h2>
+    <button type="button" id="export" disabled>JSON indir</button>
+  </section>
+  <section aria-labelledby="import-title">
+    <h2 id="import-title">İçe aktar</h2>
+    <label>Paket dosyası (.json) <input type="file" id="file" accept="application/json,.json" disabled></label>
+    <p><label><input type="checkbox" id="opt-parties"> Eksik carileri müşteri olarak oluştur (açık onay)</label><br>
+       <label><input type="checkbox" id="opt-stock"> Stok yetersizse belgeyi reddet</label></p>
+    <p><button type="button" id="preview" disabled>1. Önizle (kayıt yazmaz)</button>
+       <button type="button" id="apply" disabled>2. Önizlemeyi onayla ve uygula</button></p>
+    <div id="result"></div>
+  </section>
+</main>
+<script type="module" src="/interop.mjs"></script>
+</body>
+</html>

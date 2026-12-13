@@ -1,0 +1,2 @@
+# Preserve frozen source and golden fixture byte hashes across Windows clones.
+* -text

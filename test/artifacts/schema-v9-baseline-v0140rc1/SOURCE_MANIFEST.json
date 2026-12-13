@@ -1,0 +1,5 @@
+{
+  "purpose": "Frozen 0.14.0-rc.1 (schema v9) core and storage, used only by test/schema-v10.test.mjs to create genuine v9 profiles and to observe the v9 reader on v10 files.",
+  "source": "<historical 0.14.0-rc.1 build directory>",
+  "schemaVersion": 9
+}

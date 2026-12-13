@@ -1,0 +1,35 @@
+{
+  "name": "zentra-finance",
+  "version": "0.14.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "start": "node scripts/launch.mjs",
+    "setup": "node scripts/first-admin.mjs",
+    "demo": "node scripts/demo.mjs",
+    "setup:first-admin": "node scripts/first-admin.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "test:account-free": "node scripts/test-account-free.mjs",
+    "check": "node scripts/check.mjs",
+    "lint": "node scripts/check.mjs",
+    "verify": "node scripts/verify.mjs",
+    "smoke": "node scripts/startup-smoke.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "acceptance:scale": "node scripts/scale-acceptance.mjs",
+    "acceptance:period": "node scripts/period-acceptance.mjs",
+    "bench:write": "node scripts/bench-write.mjs",
+    "bench:scale": "node scripts/bench-scale.mjs",
+    "bench:verify": "node scripts/bench-verify.mjs",
+    "release-notes": "node scripts/release-notes.mjs",
+    "privacy": "node scripts/privacy-scan.mjs",
+    "test:browser": "node scripts/test-browser.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

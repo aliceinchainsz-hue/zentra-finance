@@ -1,0 +1,52 @@
+{
+  "format": "zentra-interop",
+  "version": 1,
+  "generatedAt": "2026-12-01T09:00:00.000Z",
+  "source": "example",
+  "products": [
+    {
+      "code": "PRD-001",
+      "name": "Sentetik Ürün A",
+      "unit": "adet"
+    },
+    {
+      "code": "PRD-002",
+      "name": "Sentetik Ürün B",
+      "unit": "kg"
+    }
+  ],
+  "salesDocuments": [
+    {
+      "number": "SAT-0001",
+      "date": "2026-12-01",
+      "partyCode": "C001",
+      "currency": "TRY",
+      "lines": [
+        {
+          "lineNo": 1,
+          "productCode": "PRD-001",
+          "description": "Sentetik Ürün A",
+          "quantity": "2.000",
+          "unitPrice": "150.0000",
+          "taxRate": "20.00",
+          "net": "300.00",
+          "tax": "60.00",
+          "total": "360.00"
+        },
+        {
+          "lineNo": 2,
+          "description": "Kargo hizmeti",
+          "quantity": "1.000",
+          "unitPrice": "49.9000",
+          "taxRate": "20.00",
+          "net": "49.90",
+          "tax": "9.98",
+          "total": "59.88"
+        }
+      ],
+      "net": "349.90",
+      "tax": "69.98",
+      "total": "419.88"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "version": "0.7.0",
+  "schemaVersion": 6,
+  "source": "sealed and independently accepted0.7.0 source",
+  "sourceFreeze": "FINANCE_V070_SOURCE_FREEZE_20261003.json",
+  "files": [
+    {
+      "path": "src/core/service.mjs",
+      "bytes": 62424,
+      "sha256": "388ea0bbd9773fef28bda82ad0409c582348acaa2e6cc2d8ad618e84e5abfbad"
+    },
+    {
+      "path": "src/core/schema.mjs",
+      "bytes": 105661,
+      "sha256": "0c3f059b5ca09deab6f8c96b90e6d92036003331018a3a97d5cd5c1f3a1c0e78"
+    },
+    {
+      "path": "src/core/money.mjs",
+      "bytes": 5014,
+      "sha256": "00ed5d6033148b69f38be0e6928eaadc000e10655c9f0055076992a04e2dac06"
+    },
+    {
+      "path": "src/core/inventory.mjs",
+      "bytes": 49580,
+      "sha256": "2b0a0b3e70d67c358a3bc29996db30d7d1690d932103c295fb2a44bf37f9ee5b"
+    },
+    {
+      "path": "src/core/refunds.mjs",
+      "bytes": 25044,
+      "sha256": "6515059f1a0db48f816c653e00b36e34bab2b54ed1c4dec38557bd34ee52d053"
+    },
+    {
+      "path": "src/core/orders.mjs",
+      "bytes": 50022,
+      "sha256": "f31e25aa793e305680e955e02503a137560bc24b6cf7d526f83a003141ffcbeb"
+    },
+    {
+      "path": "src/core/access.mjs",
+      "bytes": 31112,
+      "sha256": "4cd1cb83649ef8990b71f1d8ff64a2dae9973cb0f672ec3b3e7f8839db5a46df"
+    },
+    {
+      "path": "src/core/reconciliation.mjs",
+      "bytes": 44214,
+      "sha256": "51975f4a387d873b6d04e37d41fbb8309d1da26d514589e92dc0c347a418d9cd"
+    }
+  ]
+}

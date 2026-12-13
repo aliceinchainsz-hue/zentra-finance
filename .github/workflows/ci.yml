@@ -1,0 +1,64 @@
+name: CI
+
+# Single workflow for Linux and Windows. Replaces the former manual windows.yml:
+# Windows runs the same check/privacy/test/smoke steps, including the CMD launcher tests,
+# on the exact minimum runtime (24.15.0) and on the latest Node 24.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['24.15.0', '24']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Show runtime
+        run: node --version
+      - name: Static checks (syntax, JSON, money lint, zero dependencies)
+        run: node scripts/check.mjs
+      - name: Privacy gate
+        run: node scripts/privacy-scan.mjs
+      - name: Full test suite (Windows also runs the CMD launcher tests)
+        run: node --test --test-concurrency=1 test/*.test.mjs
+      - name: Startup smoke test
+        run: node scripts/startup-smoke.mjs
+
+  browser:
+    name: Real-browser acceptance (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - name: Install dev tools only (playwright-core; zero runtime dependencies)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium and its system libraries
+        run: npx --no-install playwright-core install --with-deps chromium
+      - name: Browser acceptance scripts (test/*-browser.mjs)
+        run: npm run test:browser

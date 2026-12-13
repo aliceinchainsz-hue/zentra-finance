@@ -1,0 +1,43 @@
+{
+  "version": "0.6.1",
+  "schemaVersion": 5,
+  "provenanceZIP": "Finans_Atolyesi_061_Calistirilabilir_Paket_2026-10-03.zip",
+  "provenanceSHA256": "8b13ed680645706ac3e575b0f2548ae4bae8540233b5788147a65e9af8ad78ce",
+  "files": [
+    {
+      "path": "src/core/service.mjs",
+      "bytes": 60669,
+      "sha256": "4d2ecdf07a7e390a9c8578eaa61d94cbfc9fce3d9830dbd066e833b7bd125912"
+    },
+    {
+      "path": "src/core/schema.mjs",
+      "bytes": 91218,
+      "sha256": "272f0f8b0738d3d7eafe71f7250f9b9e715629255f82e13340852486a0d42cc0"
+    },
+    {
+      "path": "src/core/money.mjs",
+      "bytes": 5014,
+      "sha256": "00ed5d6033148b69f38be0e6928eaadc000e10655c9f0055076992a04e2dac06"
+    },
+    {
+      "path": "src/core/inventory.mjs",
+      "bytes": 49580,
+      "sha256": "2b0a0b3e70d67c358a3bc29996db30d7d1690d932103c295fb2a44bf37f9ee5b"
+    },
+    {
+      "path": "src/core/refunds.mjs",
+      "bytes": 25044,
+      "sha256": "6515059f1a0db48f816c653e00b36e34bab2b54ed1c4dec38557bd34ee52d053"
+    },
+    {
+      "path": "src/core/orders.mjs",
+      "bytes": 50022,
+      "sha256": "f31e25aa793e305680e955e02503a137560bc24b6cf7d526f83a003141ffcbeb"
+    },
+    {
+      "path": "src/core/access.mjs",
+      "bytes": 31112,
+      "sha256": "4cd1cb83649ef8990b71f1d8ff64a2dae9973cb0f672ec3b3e7f8839db5a46df"
+    }
+  ]
+}

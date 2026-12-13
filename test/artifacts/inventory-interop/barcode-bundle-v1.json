@@ -1,0 +1,61 @@
+{
+  "format": "zentra-interop",
+  "version": 1,
+  "generatedAt": "2026-12-01T09:00:00.000Z",
+  "source": "zentra-inventory",
+  "products": [
+    {
+      "code": "TSHIRT-RED-M",
+      "name": "Basic T-shirt - Red / M",
+      "unit": "adet",
+      "barcode": "4006381333931"
+    },
+    {
+      "code": "TSHIRT-RED-L",
+      "name": "Basic T-shirt - Red / L",
+      "unit": "adet",
+      "barcode": "8690000000012"
+    },
+    {
+      "code": "MUG-01",
+      "name": "Kupa",
+      "unit": "adet"
+    }
+  ],
+  "salesDocuments": [
+    {
+      "number": "WEB-0f0c2a9e-1111-4c4c-9999-000000000001",
+      "date": "2026-12-01",
+      "partyCode": "WEB",
+      "partyName": "Web mağaza müşterileri",
+      "currency": "TRY",
+      "lines": [
+        {
+          "lineNo": 1,
+          "productCode": "TSHIRT-RED-M",
+          "description": "Basic T-shirt",
+          "quantity": "3.000",
+          "unitPrice": "166.5833",
+          "taxRate": "20.00",
+          "net": "499.75",
+          "tax": "99.95",
+          "total": "599.70"
+        },
+        {
+          "lineNo": 2,
+          "productCode": "MUG-01",
+          "description": "Kupa",
+          "quantity": "1.000",
+          "unitPrice": "90.9000",
+          "taxRate": "10.00",
+          "net": "90.90",
+          "tax": "9.09",
+          "total": "99.99"
+        }
+      ],
+      "net": "590.65",
+      "tax": "109.04",
+      "total": "699.69"
+    }
+  ]
+}

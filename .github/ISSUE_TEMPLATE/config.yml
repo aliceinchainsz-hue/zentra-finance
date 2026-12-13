@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / Güvenlik açığı
+    url: https://github.com/aliceinchainsz-hue/zentra-finance/security/advisories/new
+    about: Please report vulnerabilities privately (see SECURITY.md).

@@ -1,0 +1,8 @@
+{
+  "generator": "zentra-inventory apps/api/src/interop-export.ts buildInteropBundle (read-only)",
+  "inventoryCommit": "0d31955",
+  "finance": "0.14.0",
+  "warnings": [
+    "MUG-01: barcode not exported (Finance accepts GTIN-8/12/13/14 with a valid GS1 check digit only)"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "version": "0.11.0",
+  "schemaVersion": 7,
+  "source": "<historical 0.11.0 build directory>",
+  "files": [
+    {
+      "path": "public/cash-comparison-graph.mjs",
+      "bytes": 16700,
+      "sha256": "52b68790b201230bd6c9e13c8305ea59dc23f8d105859db330fa3a668f6ad37f"
+    },
+    {
+      "path": "src/core/access.mjs",
+      "bytes": 31335,
+      "sha256": "f3608c43d676ef56574a24f8c2573696467857a9782c79a5c42f35d9c2864218"
+    },
+    {
+      "path": "src/core/cash-comparison.mjs",
+      "bytes": 16515,
+      "sha256": "2c3b528288dcf8bdd5ab865e438bda0561b8b75afa0015b0817b541d0934daa5"
+    },
+    {
+      "path": "src/core/cashflow.mjs",
+      "bytes": 20310,
+      "sha256": "7efb5aea98d4c6a97e7c135a85cd37df02cbb6213eea83b9987270cd4ede6687"
+    },
+    {
+      "path": "src/core/csv.mjs",
+      "bytes": 11652,
+      "sha256": "e90b463b1a1b2726a1ad0eb7ff2c575ff96517877e235be875db8522a3b0bd64"
+    },
+    {
+      "path": "src/core/inventory.mjs",
+      "bytes": 49580,
+      "sha256": "2b0a0b3e70d67c358a3bc29996db30d7d1690d932103c295fb2a44bf37f9ee5b"
+    },
+    {
+      "path": "src/core/money.mjs",
+      "bytes": 5014,
+      "sha256": "00ed5d6033148b69f38be0e6928eaadc000e10655c9f0055076992a04e2dac06"
+    },
+    {
+      "path": "src/core/orders.mjs",
+      "bytes": 50022,
+      "sha256": "f31e25aa793e305680e955e02503a137560bc24b6cf7d526f83a003141ffcbeb"
+    },
+    {
+      "path": "src/core/proof-storage.mjs",
+      "bytes": 16377,
+      "sha256": "e40e6766d64a77f90fe5247ca9f349db65dab3dcb5f7b600b3537f61044f2f6b"
+    },
+    {
+      "path": "src/core/reconciliation.mjs",
+      "bytes": 44660,
+      "sha256": "aea586a4fc56a46dc9b9b64e0cd023bdea67530ef84dc3ef2c7fcfe0c81e42b0"
+    },
+    {
+      "path": "src/core/refunds.mjs",
+      "bytes": 25065,
+      "sha256": "9399ca5be3b950b08776b3d2347901abef15731d4fdbaf7d355d9e2c1045b83e"
+    },
+    {
+      "path": "src/core/schema.mjs",
+      "bytes": 110154,
+      "sha256": "dc44759212f6f29dd58cf65020763cd1af87529e001ee63ed8ec62b5202f0bc9"
+    },
+    {
+      "path": "src/core/service.mjs",
+      "bytes": 68100,
+      "sha256": "e594e53cd922bce15031781c488d88ca464f11d0762c08ba5a9b094c7064b39e"
+    },
+    {
+      "path": "src/core/stock-csv.mjs",
+      "bytes": 14165,
+      "sha256": "e75c102f7d820ef4cf1f666b25190d6ef1aa64c6e5e4ef30309017f7a008dcb7"
+    },
+    {
+      "path": "src/core/verification-budget.mjs",
+      "bytes": 6499,
+      "sha256": "b4a40cf2df047b775061a86ea642dcabc42471e8fc1a1eab70d493a9ffed6a1f"
+    }
+  ],
+  "includesAllStaticRuntimeDependencies": true
+}

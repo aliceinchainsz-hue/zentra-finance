@@ -1,0 +1,11 @@
+{
+  "$comment": "Synthetic examples allowed by scripts/privacy-scan.mjs. Every entry needs a reason.",
+  "entries": [
+    {
+      "file": "scripts/privacy-scan.mjs",
+      "rule": "codex-workdir",
+      "text": "id: 'codex-workdir'",
+      "reason": "The rule definition itself."
+    }
+  ]
+}
