@@ -218,13 +218,19 @@ export function createApp({ dbPath = resolve(projectRoot, 'data', 'finance.sqlit
           if(operation||req.method==='POST'&&(id||[...url.searchParams].length)||req.method==='GET'&&!id)fail(400,'VALIDATION','Belge kanıtı yolu geçersiz.');
           if(req.method==='GET'&&[...url.searchParams.keys()].some(name=>name!=='asOf'||url.searchParams.getAll(name).length!==1))fail(400,'VALIDATION','Belge kanıtı parametreleri geçersiz.');
         }
-        if (['settlement-list','cash-flow','settlement-preview','cash-comparison'].includes(resource)) {
+        if (['settlement-list','cash-flow','settlement-preview','cash-comparison','aging'].includes(resource)) {
           if (id || operation) fail(404,'NOT_FOUND','Takip raporu yolu bulunamadı.');
           if (req.method !== 'GET') fail(405,'METHOD_NOT_ALLOWED','Takip raporları yalnız GET isteğiyle okunabilir.');
           const names = resource==='cash-comparison' ? ['asOf','actualAsOf','horizonEnd','transport'] : resource==='settlement-preview' ? ['documentId'] : resource==='cash-flow' ? ['asOf','referenceDate','horizonEnd'] : ['asOf','referenceDate'];
           const allowedParameters = new Set(names);
           for (const name of url.searchParams.keys()) if (!allowedParameters.has(name) || url.searchParams.getAll(name).length!==1) fail(400,'VALIDATION','Takip raporu parametreleri geçersiz veya tekrarlı.');
           json(res,200,service.read(user,companyId,resource,params)); safeLog(); return;
+        }
+        if (resource==='vat-summary') {
+          if (id || operation) fail(404,'NOT_FOUND','KDV özeti yolu bulunamadı.');
+          if (req.method!=='GET') fail(405,'METHOD_NOT_ALLOWED','KDV özeti yalnız GET isteğiyle okunabilir.');
+          for (const name of url.searchParams.keys()) if (!['asOf','from'].includes(name) || url.searchParams.getAll(name).length!==1) fail(400,'VALIDATION','KDV özeti parametreleri geçersiz veya tekrarlı.');
+          json(res,200,service.read(user,companyId,'vat-summary',params)); safeLog(); return;
         }
         if (resource==='capacity') {
           if (req.method!=='GET' || id || operation || [...url.searchParams].length) fail(400,'VALIDATION','Kapasite yolu yalnız parametresiz GET kabul eder.');

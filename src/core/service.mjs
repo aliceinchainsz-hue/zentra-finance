@@ -12,6 +12,8 @@ import { accessMethods } from './access.mjs';
 import { reconciliationMethods } from './reconciliation.mjs';
 import { cashflowMethods } from './cashflow.mjs';
 import { cashComparisonMethods } from './cash-comparison.mjs';
+import { agingMethods } from './aging.mjs';
+import { vatMethods } from './vat.mjs';
 import { correctionRequestMethods } from './correction-requests.mjs';
 import { documentEvidenceMethods,normalizeDocumentEvidence,normalizeInvoiceUuid } from './document-evidence.mjs';
 import { PROOF_COLUMNS, encodeProof, readProof, proofReference, proofOwner, verifyProofStorage, measureProofQueryBudget } from './proof-storage.mjs';
@@ -754,7 +756,7 @@ export class FinanceService {
     return {...this._scope(c,asOf),receivables:formatFixed(receivables),netReceivables:formatFixed(receivables),grossReceivables:formatFixed(grossReceivables),customerCredits:formatFixed(customerCredits),payables:formatFixed(payables),netPayables:formatFixed(payables),grossPayables:formatFixed(grossPayables),supplierCredits:formatFixed(supplierCredits),cashBalance:formatFixed(cashBalance),netSales:formatFixed(netSales),expenses:formatFixed(expenses),inventoryValue:formatFixed(inventoryValue),purchaseClearing:formatFixed(purchaseClearing),pendingReceiptValue:formatFixed(purchaseClearing-allocation.residual),returnAllocationResidual:formatFixed(allocation.residual),valuationVariance:formatFixed(valuationVariance),costOfGoodsSold:formatFixed(costOfGoodsSold),costRuleVersion:COST_RULE_VERSION,valuationScope:'Purchase clearing includes pending receipt value and return allocation residual; invoiced revenue and delivered inventory cost remain separate.',trialBalanceDifference:trial.difference,sources,metricSources:{receivables:sources.filter(s=>s.kind==='sale'),payables:sources.filter(s=>s.kind==='purchase'),cashBalance:cashSources,netSales:salesSources,expenses:expenseSources},documentCount:sourceDocs.filter(d=>!asOf||d.date<=asOf).length};
   }
   read(user,companyId,resource,params={},options={}) {
-    const c=companyId,asOf=['settlement-list','settlement-preview','cash-flow','cash-comparison'].includes(resource)?undefined:params.asOf===undefined?undefined:date(params.asOf,'asOf');
+    const c=companyId,asOf=['settlement-list','settlement-preview','cash-flow','cash-comparison','aging'].includes(resource)?undefined:params.asOf===undefined?undefined:date(params.asOf,'asOf');
     return this._readTransaction(()=>{
       const u=this._authorize(user,c);
       if(this._sourceContractEnabled()&&['audit','reconciliation-preview','reconciliations','reconciliation','period-readiness','correction-preview','correction-requests','correction-request'].includes(resource))this._cashflowVerificationBudget();
@@ -762,6 +764,7 @@ export class FinanceService {
         case 'document-evidence':{const d=this._document(c,text(params.id,'id',100));this._financialScope(d,asOf);return this._documentEvidence(c,d.id);}
         case 'document-file':return this._checkedDocumentFile(c,text(params.id,'id',100));
         case 'settlement-list':return this._withSourceReadPass(()=>this._settlementList(c,params));
+        case 'aging':return this._withSourceReadPass(()=>this._agingReport(c,params));
         case 'settlement-preview':return this._withSourceReadPass(()=>this._settlementPreview(c,params));
         case 'cash-flow':return this._withSourceReadPass(()=>this._cashflowReport(c,params));
         case 'cash-comparison':return this._withSourceReadPass(()=>this._cashComparison(c,params));
@@ -815,6 +818,7 @@ export class FinanceService {
         }
         case 'journals':return this._all('SELECT * FROM journals WHERE company_id=? AND status=\'posted\' ORDER BY date DESC,created_at DESC',c).filter(j=>!asOf||j.date<=asOf).map(j=>this._mapJournal(j));
         case 'journal':return this._journal(c,text(params.id,'id',100),asOf);
+        case 'vat-summary':return this._vatSummary(c,asOf,params);
         case 'trial-balance':this._sourceBudget(c,asOf,undefined,undefined,options.maxSourceRows);return this._trialBalance(c,asOf);
         case 'party-ledger': {
           const partyId=text(params.partyId,'partyId',100);this._party(c,partyId);
@@ -1012,5 +1016,7 @@ Object.assign(FinanceService.prototype,accessMethods({id,text,fail,now,canonical
 Object.assign(FinanceService.prototype,reconciliationMethods({id,text,date,fail,now,canonical}));
 Object.assign(FinanceService.prototype,cashflowMethods({text,date,fail,now,canonical}));
 Object.assign(FinanceService.prototype,cashComparisonMethods({date,fail,now,canonical}));
+Object.assign(FinanceService.prototype,agingMethods({fail,now}));
+Object.assign(FinanceService.prototype,vatMethods({date,fail}));
 Object.assign(FinanceService.prototype,correctionRequestMethods({id,text,fail,now,canonical,sha}));
 Object.assign(FinanceService.prototype,documentEvidenceMethods({id,text,fail,now,canonical}));
