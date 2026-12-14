@@ -1,6 +1,7 @@
 // Browser view of receivables/payables aging, projected from the settlement list
 // the tracking page already loaded and validated. No extra request is made.
 import { deriveAging, AGING_BUCKETS } from './aging.mjs';
+import { reportCsvButton } from './report-csv-download.mjs';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
@@ -17,7 +18,7 @@ export function renderAgingSection(list, h) {
   let aging;
   try { aging = deriveAging(list); } catch { return ''; }
   const subtitle = (list.asOf ? esc(list.asOf) + ' tarih kesimi · ' : '') + (list.referenceDate ? esc(list.referenceDate) + ' gününe göre gecikme · ' : '') + 'TRY';
-  return '<div class="section-gap" data-testid="aging-section">'
+  return '<div class="section-gap" data-testid="aging-section">' + reportCsvButton('aging', 'Yaşlandırmayı CSV indir')
     + h.card('Alacak yaşlandırma', subtitle, sideTable(aging.receivables, 'aging-receivables', h))
     + h.card('Borç yaşlandırma', subtitle, sideTable(aging.payables, 'aging-payables', h))
     + '</div>';

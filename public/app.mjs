@@ -14,6 +14,7 @@ import { parseStockResponse, stockPath, renderStockPage, stockQuantity, stockPol
 import { parseOrderResponse, orderPath, renderOrdersPage, orderLineRow, orderDetailBody, orderActionBody, orderEventBody, orderReverseBody, orderOpen, orderLink, orderEventLink, orderErrorMessage } from './order-ui.mjs';
 import { accessPath, parseAccessResponse, accessErrorMessage, renderAccessPage, renderAccountPage, accessUserBody, accessEventBody, accessActionBody } from './access-ui.mjs';
 import { reconciliationPath, parseReconciliationResponse, reconciliationErrorMessage, normalizeDeclaredBalance, renderReconciliationPage, reconciliationDetailBody, reconciliationActionBody, readinessBody } from './reconciliation-ui.mjs';
+import { reportCsvPath, readReportCsv, reportCsvButton } from './report-csv-download.mjs';
 import { cashflowPath, parseCashflowResponse, cashflowErrorMessage, cashflowDates, validateCashflowPair, renderCashflowPage, renderSettlementTracking, settlementDetailBody, settlementPaymentBody } from './cashflow-ui.mjs';
 import { cashComparisonPath, parseCashComparisonResponse, readCashComparisonCandidate, validateCashComparisonOutcome, validateCashComparisonJournal, validateCashComparisonSource, cashComparisonErrorMessage, comparisonDates, comparisonDefaults, renderCashComparisonSection, renderCashComparisonResults } from './cash-comparison-ui.mjs';
 import { normalizeCollectionPriorityFilters } from './collection-priority.mjs';
@@ -845,8 +846,22 @@ const vatPosition={payable:'Ödenecek KDV','carry-forward':'Devreden KDV',zero:'
 function renderVatSummary(report,meta) {
   const totals=report.totals;
   const summary=`<div class="report-summary"><div><div class="caption">${esc(vatPosition[report.position] || 'KDV farkı')}</div><div class="report-amount" data-testid="vat-net">₺ ${money(totals.netVat)}</div></div><div class="report-meta">Hesaplanan KDV (391) ₺ ${money(totals.outputVat)} · İndirilecek KDV (191) ₺ ${money(totals.inputVat)}<br>${meta}</div></div>`;
-  return summary+table(['Ay',{label:'Hesaplanan KDV',num:true},{label:'İndirilecek KDV',num:true},{label:'Fark',num:true},{label:'Fiş',num:true}],report.months.map(m=>`<tr data-testid="vat-month-${esc(m.month)}"><td class="mono">${esc(m.month)}</td><td class="num money">${money(m.outputVat)}</td><td class="num money">${money(m.inputVat)}</td><td class="num money">${money(m.netVat)}</td><td class="num">${esc(m.journalCount)}</td></tr>`),'vat-month-table','Bu kapsamda KDV hareketi yok','KDV içeren satış ve alış belgeleri, iadeler ve ters kayıtlar kendi tarihlerinde bu özete yansır.')
+  return summary+reportCsvButton('vat-summary','KDV özetini CSV indir')+table(['Oran',{label:'Hesaplanan KDV',num:true},{label:'İndirilecek KDV',num:true},{label:'Fark',num:true},{label:'Fiş',num:true}],(report.rates||[]).map(r=>`<tr data-testid="vat-rate-${esc(r.taxRate===null?'unattributed':r.taxRate)}"><td>${r.taxRate===null?'Eşleşmeyen':'%'+esc(r.taxRate)}</td><td class="num money">${money(r.outputVat)}</td><td class="num money">${money(r.inputVat)}</td><td class="num money">${money(r.netVat)}</td><td class="num">${esc(r.journalCount)}</td></tr>`),'vat-rate-table','Bu kapsamda KDV hareketi yok','KDV oranları kaynak belge satırlarından okunur.')+table(['Ay',{label:'Hesaplanan KDV',num:true},{label:'İndirilecek KDV',num:true},{label:'Fark',num:true},{label:'Fiş',num:true}],report.months.map(m=>`<tr data-testid="vat-month-${esc(m.month)}"><td class="mono">${esc(m.month)}</td><td class="num money">${money(m.outputVat)}</td><td class="num money">${money(m.inputVat)}</td><td class="num money">${money(m.netVat)}</td><td class="num">${esc(m.journalCount)}</td></tr>`),'vat-month-table','Bu kapsamda KDV hareketi yok','KDV içeren satış ve alış belgeleri, iadeler ve ters kayıtlar kendi tarihlerinde bu özete yansır.')
     +table(['Tarih','Kaynak',{label:'Hesaplanan',num:true},{label:'İndirilecek',num:true},'Fiş'],report.sources.map(r=>`<tr><td class="nowrap">${date(r.date)}</td><td>${sourceLink(r.sourceId,r.description || r.sourceType)}<div class="cell-secondary">${esc(r.sourceType)}</div></td><td class="num money">${money(r.outputVat)}</td><td class="num money">${money(r.inputVat)}</td><td>${journalLink(r.journalId)}</td></tr>`),'vat-source-table','Kaynak fiş yok','KDV satırı içeren kesinleşmiş fişler burada listelenir.');
+}
+async function downloadReportCsv(resource) {
+  const status=$('[data-testid="report-csv-status-'+resource+'"]');const say=text=>{if(status)status.textContent=text;};
+  const view=resource==='aging'?cashflowState.list:state.data.report;
+  try {
+    const path=reportCsvPath(state.companyId,resource,view);say('CSV dosyası hazırlanıyor…');
+    const response=await fetch(path,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'text/csv'}});
+    const file=await readReportCsv(response,{resource,snapshotId:view.snapshotId});
+    const url=URL.createObjectURL(new Blob([file.bytes],{type:'text/csv;charset=utf-8'}));
+    const anchor=document.createElement('a');anchor.href=url;anchor.download=file.filename;anchor.hidden=true;
+    try{document.body.appendChild(anchor);anchor.click();downloadUrls.set(url,setTimeout(()=>{URL.revokeObjectURL(url);downloadUrls.delete(url);},60000));}
+    catch(error){URL.revokeObjectURL(url);throw error;} finally{anchor.remove();}
+    say('CSV dosyası indirildi: '+file.filename);
+  } catch(error){say(error.message || 'CSV indirilemedi.');}
 }
 function renderReports() {
   const report=state.data.report;
@@ -1392,6 +1407,7 @@ document.addEventListener('click',async event=>{
     else if(action==='access-user')await showAccessUser(id);
     else if(action==='access-event')showAccessEvent(id);
     else if(['access-edit','access-membership','access-password-reset','access-sessions'].includes(action))await showAccessUser(id,action==='access-edit'?'update':action.slice(7));
+    else if(action==='report-csv')await downloadReportCsv(element.dataset.report);
     else if(action==='csv-download')await downloadCsv();
     else if(action==='csv-cancel')cancelCsv({user:true});
     else if(action==='scope-reset'){state.asOf=null;state.activeDocument=null;clearCashflow();clearComparison();closeDetailDialog();await navigate();}
