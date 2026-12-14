@@ -1,4 +1,5 @@
 import {mkdtemp} from './support/fixture-paths.mjs';
+import {deferCleanup} from './support/test-cleanup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rm} from 'node:fs/promises';
@@ -12,8 +13,8 @@ import {CapacityFastPath, changedKeys, capacityFastPathEnabled, CAPACITY_FAST_PA
 
 const C = 'demo-company', DATE = '2026-10-03';
 async function service(t, fullScanEvery = 7) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'finance-capfast-')); t.after(() => rm(directory, {recursive: true, force: true}));
-  const file = path.join(directory, 'finance.sqlite'), s = new FinanceService(file); t.after(() => s.close()); s.seedDemo();
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'finance-capfast-')); deferCleanup(t, () => rm(directory, {recursive: true, force: true}));
+  const file = path.join(directory, 'finance.sqlite'), s = new FinanceService(file); deferCleanup(t, () => s.close()); s.seedDemo();
   assert.ok(s._capacityFast, 'fast path is on by default since round 5');
   s._capacityFast = new CapacityFastPath(s, {fullScanEvery});
   return {s, file, admin: s.getUser('admin-user')};

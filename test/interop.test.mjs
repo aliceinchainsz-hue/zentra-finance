@@ -1,4 +1,5 @@
 import {mkdtemp} from './support/fixture-paths.mjs';
+import {deferCleanup} from './support/test-cleanup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rm, readFile} from 'node:fs/promises';
@@ -51,8 +52,8 @@ test('CSV export round-trips to the identical bundle, including quotes and comma
 });
 
 test('export from a Finance profile is read-only, authorized and valid', async t => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'finance-interop-')); t.after(() => rm(directory, {recursive: true, force: true}));
-  const service = new FinanceService(path.join(directory, 'finance.sqlite')); t.after(() => service.close());
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'finance-interop-')); deferCleanup(t, () => rm(directory, {recursive: true, force: true}));
+  const service = new FinanceService(path.join(directory, 'finance.sqlite')); deferCleanup(t, () => service.close());
   service.seedDemo(); const admin = service.getUser('admin-user');
   service.command(admin, 'demo-company', 'product.create', {code: 'PRD-001', name: 'Sentetik Ürün', unit: 'adet'}, 'interop-product');
   service.command(admin, 'demo-company', 'document.post', {kind: 'sale', number: 'INTEROP-1', partyId: 'demo-customer', date: '2026-10-03', dueDate: '2026-10-03', lines: [{description: 'Hizmet', quantity: '1.500', unitPrice: '10.0000', taxRate: '20.00'}]}, 'interop-sale');

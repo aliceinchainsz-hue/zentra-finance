@@ -33,6 +33,12 @@ export function snapshot(file){
   }finally{db.close();}
 }
 export function errorRecord(e){return {name:e.name,message:e.message,code:e.code??null,acceptanceInjected:e.acceptanceInjected===true,cleanupErrors:(e.cleanupErrors??[]).map(errorRecord)};}
+// The CPU budget protects a developer's own machine while these boundary workers run.
+// A GitHub-hosted runner is a disposable VM whose few vCPUs are saturated by the test's
+// own worker and PowerShell path checks, so whole-machine CPU there measures the test
+// itself, not foreign load. On hosted runners the CPU figures are still recorded, but only
+// the free-RAM limit is enforced.
+export const cpuBudgetEnforced=!(process.env.GITHUB_ACTIONS==='true'&&process.env.RUNNER_ENVIRONMENT==='github-hosted');
 const cpu=()=>os.cpus().reduce((a,c)=>({idle:a.idle+c.times.idle,total:a.total+Object.values(c.times).reduce((s,v)=>s+v,0)}),{idle:0,total:0});
-export async function gate(){const a=cpu();await new Promise(r=>setTimeout(r,300));const b=cpu(),total=b.total-a.total,p=total?(1-(b.idle-a.idle)/total)*100:100,free=os.freemem(),resource={at:new Date().toISOString(),freeRAMBytes:free,cpuPercent:p,startCPUStrictBelow:50,hardCPUPercent:75,minimumFreeRAMBytes:4294967296,hardLimitExceeded:free<4294967296||p>=75};if(free<4294967296||p>=50)throw Object.assign(new Error('Resource start gate failed'),{code:'RESOURCE_START_GATE',resource});return resource;}
-export function hardMonitor(){let previous=cpu(),failure=null;const timer=setInterval(()=>{const now=cpu(),d=now.total-previous.total,p=d?(1-(now.idle-previous.idle)/d)*100:100;previous=now;if(os.freemem()<4294967296||p>=75)failure={at:new Date().toISOString(),freeRAMBytes:os.freemem(),cpuPercent:p};},300);return {stop(){clearInterval(timer);assert.equal(failure,null,'Resource hard limit crossed; no further case may start');},failure:()=>failure};}
+export async function gate(){const a=cpu();await new Promise(r=>setTimeout(r,300));const b=cpu(),total=b.total-a.total,p=total?(1-(b.idle-a.idle)/total)*100:100,free=os.freemem(),resource={at:new Date().toISOString(),freeRAMBytes:free,cpuPercent:p,startCPUStrictBelow:50,hardCPUPercent:75,minimumFreeRAMBytes:4294967296,cpuBudgetEnforced,hardLimitExceeded:free<4294967296||(cpuBudgetEnforced&&p>=75)};if(free<4294967296||(cpuBudgetEnforced&&p>=50))throw Object.assign(new Error('Resource start gate failed'),{code:'RESOURCE_START_GATE',resource});return resource;}
+export function hardMonitor(){let previous=cpu(),failure=null;const timer=setInterval(()=>{const now=cpu(),d=now.total-previous.total,p=d?(1-(now.idle-previous.idle)/d)*100:100;previous=now;if(os.freemem()<4294967296||(cpuBudgetEnforced&&p>=75))failure={at:new Date().toISOString(),freeRAMBytes:os.freemem(),cpuPercent:p};},300);return {stop(){clearInterval(timer);assert.equal(failure,null,'Resource hard limit crossed; no further case may start');},failure:()=>failure};}

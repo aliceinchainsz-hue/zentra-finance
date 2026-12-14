@@ -1,4 +1,5 @@
 import {mkdtemp} from './support/fixture-paths.mjs';
+import {deferCleanup} from './support/test-cleanup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync, existsSync, readdirSync, statSync, rmSync} from 'node:fs';
@@ -13,7 +14,7 @@ import {decryptBackup, ENCRYPTED_BACKUP_FORMAT} from '../scripts/backup-crypto.m
 const PASSWORD = 'sentetik-yedek-parolası-2026';
 async function fixture(t) {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'finance-backup-enc-'));
-  t.after(() => rmSync(directory, {recursive: true, force: true}));
+  deferCleanup(t, () => rmSync(directory, {recursive: true, force: true}));
   const service = new FinanceService(path.join(directory, 'finance.sqlite')); service.seedDemo();
   return {directory, service};
 }
@@ -33,7 +34,7 @@ test('opt-in encrypted backup: one sealed file, no plaintext, restores verified 
   const result = restoreBackup({backupPath: backup.backupPath, targetPath: target, password: PASSWORD});
   assert.equal(result.ok, true); assert.equal(result.encrypted, true); assert.equal(JSON.stringify(result).includes(PASSWORD), false);
   assert.deepEqual(readdirSync(path.dirname(target)), ['finance.sqlite']);
-  const restored = new FinanceService(target); t.after(() => restored.close());
+  const restored = new FinanceService(target); deferCleanup(t, () => restored.close());
   assert.deepEqual(counts(restored), before); assert.equal(restored.verifyAll().ok, true);
 });
 

@@ -117,17 +117,23 @@ export class FinanceService {
   _statement(sql) {
     this._assertStorageReady();
     // Prepared statements are cached per open DatabaseSync handle. SQLite
-    // re-prepares a cached statement automatically after a schema change, and
-    // every caller consumes it synchronously with get/all/run, so reuse cannot
-    // leak rows or bindings between calls. The cache is bounded and is dropped
-    // together with the handle (WeakMap), never shared across profiles.
+    // re-prepares a cached statement automatically after a schema change, but
+    // some node:sqlite releases (for example 24.15.0) keep the result column
+    // list from the first preparation, so a cached SELECT * would silently
+    // miss columns added by a migration. The cache is therefore keyed to
+    // PRAGMA schema_version and dropped whenever the schema changes. Every
+    // caller consumes a statement synchronously with get/all/run, so reuse
+    // cannot leak rows or bindings between calls. The cache is bounded and is
+    // dropped together with the handle (WeakMap), never shared across profiles.
     // An instance-level prepare hook (instrumentation) must observe every
     // statement, so caching applies only to the unmodified native prepare.
     if(this.db.prepare!==DatabaseSync.prototype.prepare){const s=this.db.prepare(sql);s.setReadBigInts(true);return s;}
     let cache=STATEMENT_CACHE.get(this.db);
-    if(!cache){cache=new Map();STATEMENT_CACHE.set(this.db,cache);}
-    let s=cache.get(sql);
-    if(!s){s=this.db.prepare(sql);s.setReadBigInts(true);if(cache.size>=STATEMENT_CACHE_LIMIT)cache.clear();cache.set(sql,s);}
+    if(!cache){cache={statements:new Map(),schemaVersion:DatabaseSync.prototype.prepare.call(this.db,'PRAGMA schema_version'),version:null};STATEMENT_CACHE.set(this.db,cache);}
+    const version=cache.schemaVersion.get()?.schema_version;
+    if(version!==cache.version){cache.statements.clear();cache.version=version;}
+    let s=cache.statements.get(sql);
+    if(!s){s=this.db.prepare(sql);s.setReadBigInts(true);if(cache.statements.size>=STATEMENT_CACHE_LIMIT)cache.statements.clear();cache.statements.set(sql,s);}
     return s;
   }
   _decodeStatementRow(statement,row,columns=statement.columns()) {

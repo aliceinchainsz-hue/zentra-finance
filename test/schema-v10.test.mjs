@@ -1,4 +1,5 @@
 import {mkdtemp} from './support/fixture-paths.mjs';
+import {deferCleanup} from './support/test-cleanup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rm, readdir} from 'node:fs/promises';
@@ -19,7 +20,7 @@ import {SCHEMA_VERSION as V9_VERSION} from './artifacts/schema-v9-baseline-v0140
 import {createBackup as v9CreateBackup, restoreBackup as v9RestoreBackup} from './artifacts/schema-v9-baseline-v0140rc1/scripts/storage.mjs';
 
 const C = 'demo-company';
-async function dir(t) { const d = await mkdtemp(path.join(os.tmpdir(), 'finance-v10-')); t.after(() => rm(d, {recursive: true, force: true})); return d; }
+async function dir(t) { const d = await mkdtemp(path.join(os.tmpdir(), 'finance-v10-')); deferCleanup(t, () => rm(d, {recursive: true, force: true})); return d; }
 function v9Profile(file) {
   const old = new V9Service(file); seedSyntheticDemo(old);
   const admin = old.getUser('admin-user');
@@ -40,7 +41,7 @@ test('GTIN validation: GS1 check digit and lengths 8/12/13/14', () => {
 });
 
 test('product barcode: optional, GTIN-validated, unique per company, absent key keeps the old receipt shape', async t => {
-  const s = new FinanceService(path.join(await dir(t), 'p.sqlite')); t.after(() => s.close()); s.seedDemo();
+  const s = new FinanceService(path.join(await dir(t), 'p.sqlite')); deferCleanup(t, () => s.close()); s.seedDemo();
   const admin = s.getUser('admin-user');
   const plain = s.command(admin, C, 'product.create', {code: 'P-1', name: 'Barkodsuz', unit: 'adet'}, randomUUID());
   assert.equal(Object.hasOwn(plain, 'barcode'), false);
@@ -54,7 +55,7 @@ test('product barcode: optional, GTIN-validated, unique per company, absent key 
 
 test('v9 -> v10 upgrade: verified pre-upgrade backup first, rows unchanged, manifest extended', async t => {
   const d = await dir(t), file = path.join(d, 'finance.sqlite'), {old, counts} = v9Profile(file); old.close();
-  const current = new FinanceService(file); t.after(() => current.close());
+  const current = new FinanceService(file); deferCleanup(t, () => current.close());
   assert.equal(Number(current.db.prepare('PRAGMA user_version').get().user_version), EXPECTED_SCHEMA_VERSION);
   assert.equal(verifySchema(current.db).ok, true); assert.equal(current.verifyAll().ok, true);
   for (const [n, c] of Object.entries(counts)) assert.equal(Number(current.db.prepare('SELECT count(*) AS n FROM ' + n).get().n), c, n);
@@ -102,7 +103,7 @@ test('Inventory barcode bundle (current exporter, GS1 check digit): accepted, cr
   const {previewInteropImport, applyInteropImport} = await import('../src/core/interop.mjs');
   const bundle = JSON.parse(await readFile(new URL('./artifacts/inventory-interop/barcode-bundle-v1.json', import.meta.url), 'utf8'));
   assert.equal(bundle.source, 'zentra-inventory');
-  const s = new FinanceService(path.join(await dir(t), 'x.sqlite')); t.after(() => s.close()); s.seedDemo();
+  const s = new FinanceService(path.join(await dir(t), 'x.sqlite')); deferCleanup(t, () => s.close()); s.seedDemo();
   const admin = s.getUser('admin-user'), options = {createMissingParties: true};
   const broken = structuredClone(bundle); broken.products[1].barcode = '8690000000017';
   assert.throws(() => previewInteropImport(s, admin, C, broken, options), e => e.code === 'INTEROP_INVALID' && /products\[1\]\.barcode/.test(e.message));

@@ -3,7 +3,7 @@
 **Local-first, zero-dependency accounting and finance workbench built on Node.js and `node:sqlite`.**
 **Node.js ve `node:sqlite` üzerinde çalışan, yerel öncelikli ve sıfır bağımlılıklı muhasebe/finans uygulaması.**
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/aliceinchainsz-hue/zentra-finance/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aliceinchainsz-hue/zentra-finance/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js 24](https://img.shields.io/badge/node-%3E%3D24.15%20%3C25-339933.svg)](https://nodejs.org)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)

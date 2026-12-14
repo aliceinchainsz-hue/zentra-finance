@@ -164,7 +164,9 @@ try {
   if (browserTransport === 'cdp') browser = await launchOwnedChromium(playwright);
   else {
     const launchOptions = { ...(executablePath ? { executablePath } : {}), headless: true, timeout: 20000 };
-    if (browserEngine === 'chromium') { launchOptions.chromiumSandbox = true; launchOptions.ignoreDefaultArgs = ['--enable-unsafe-swiftshader', '--unsafely-disable-devtools-self-xss-warnings']; }
+    // Same as the rest of the suite: Ubuntu 24.04 runners block the unprivileged user namespaces
+    // the Chromium sandbox needs (AppArmor), so a sandboxed launch aborts with SIGABRT there.
+    if (browserEngine === 'chromium') { launchOptions.chromiumSandbox = false; launchOptions.ignoreDefaultArgs = ['--enable-unsafe-swiftshader', '--unsafely-disable-devtools-self-xss-warnings']; }
     browser = await playwright[browserEngine].launch(launchOptions);
   }
   runtimeBrowserVersion = browser.version();

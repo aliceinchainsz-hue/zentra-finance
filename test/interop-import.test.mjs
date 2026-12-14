@@ -1,4 +1,5 @@
 import {mkdtemp} from './support/fixture-paths.mjs';
+import {deferCleanup} from './support/test-cleanup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rm} from 'node:fs/promises';
@@ -17,8 +18,8 @@ const bundle = (extra = {}) => ({format: 'zentra-interop', version: 1, products:
     {number: 'IMP-SAT-3', date: '2026-10-03', partyCode: 'C001', currency: 'TRY', lines: [{lineNo: 1, description: 'Hizmet', quantity: '1.000', unitPrice: '10.0000', taxRate: '20.00', net: '10.00', tax: '2.01', total: '12.01'}], net: '10.00', tax: '2.01', total: '12.01'},
   ], ...extra});
 async function service(t) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'finance-import-')); t.after(() => rm(directory, {recursive: true, force: true}));
-  const s = new FinanceService(path.join(directory, 'finance.sqlite')); t.after(() => s.close()); s.seedDemo();
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'finance-import-')); deferCleanup(t, () => rm(directory, {recursive: true, force: true}));
+  const s = new FinanceService(path.join(directory, 'finance.sqlite')); deferCleanup(t, () => s.close()); s.seedDemo();
   return {s, admin: s.getUser('admin-user')};
 }
 const writes = s => Number(s._get('SELECT (SELECT COUNT(*) FROM audit)+(SELECT COUNT(*) FROM documents)+(SELECT COUNT(*) FROM products) AS n').n);
