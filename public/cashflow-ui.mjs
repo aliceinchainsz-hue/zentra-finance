@@ -1,4 +1,5 @@
 import { validateOutcome } from './api-client.mjs';
+import { renderAgingSection } from './aging-ui.mjs';
 
 const esc=value=>String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const object=value=>value!==null && typeof value==='object' && !Array.isArray(value);
@@ -314,7 +315,8 @@ function trackingRows(model,h){
 export function renderSettlementTracking({cashflow:model},h){
   const totals=model.list.totals;
   return dateFilter(model,h)+`<div class="settlement-totals" data-testid="settlement-totals"><div><span>Şirket geneli: Satışlardan açık alacak</span><strong>${h.money(totals.receivables)} TRY</strong></div><div><span>Şirket geneli: Alışlardan açık borç</span><strong>${h.money(totals.payables)} TRY</strong></div><div><span>Şirket geneli: Müşteriye iade bakiyesi</span><strong>${h.money(totals.customerCredits)} TRY</strong></div><div><span>Şirket geneli: Tedarikçiden iade alacağı</span><strong>${h.money(totals.supplierCredits)} TRY</strong></div></div>`+trackingFilters(model,h)
-    +h.card('Kaynaklara bağlı tahsilat / ödeme takibi',`${model.list.asOf} tarih kesimi · ${model.list.referenceDate} planlama başlangıcı · Tutarlar TRY`,h.table(['Kaynak belge','Cari hesap','Vade',{label:'Toplam / ödenen',num:true},{label:'Kalan tutar',num:true},'Durum','İşlem'],trackingRows(model,h),'settlement-table','Bu filtreye uygun kayıt yok','Filtreyi değiştirerek kaynak belgelerin tahsilat, ödeme ve iade hareketlerini inceleyebilirsiniz.'));
+    +h.card('Kaynaklara bağlı tahsilat / ödeme takibi',`${model.list.asOf} tarih kesimi · ${model.list.referenceDate} planlama başlangıcı · Tutarlar TRY`,h.table(['Kaynak belge','Cari hesap','Vade',{label:'Toplam / ödenen',num:true},{label:'Kalan tutar',num:true},'Durum','İşlem'],trackingRows(model,h),'settlement-table','Bu filtreye uygun kayıt yok','Filtreyi değiştirerek kaynak belgelerin tahsilat, ödeme ve iade hareketlerini inceleyebilirsiniz.'))
+    +renderAgingSection(model.list,h);
 }
 export function renderCashflowPage({cashflow:model},h){
   const flow=model.flow;
