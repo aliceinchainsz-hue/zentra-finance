@@ -22,8 +22,15 @@ export const RULES = [
   { id: 'user-home', re: /\b[A-Za-z]:[\\/]+Users[\\/]+([^\\/\s"'`<>|]+|<[^>]+>)|\/(?:home|Users)\/([A-Za-z][\w.-]*)/u, message: 'personal home directory', check: m => !ALLOWED_USERS.has(String(m[1] ?? m[2]).toLowerCase()) },
   { id: 'tr-mobile', re: /(?<![\d.\-])(?:\+90[\s-]?|0)5\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?![\d.\-])/u, message: 'Turkish mobile phone number' },
   { id: 'personal-email', re: /[\w.+-]+@(?:gmail|googlemail|hotmail|outlook|live|yandex|icloud|yahoo)\.[a-z.]+/iu, message: 'personal e-mail address' },
+  // Legacy prefixed identifiers and the bare two-letter token, built from parts so this file never matches itself.
+  { id: 'legacy-prefixed-identifier', re: new RegExp('(?:^|[^A-Za-z])(?:' + ['n','h'].join('') + '[A-Z_-]|' + ['N','h'].join('') + '[A-Z]|' + ['N','H'].join('') + '[A-Z_])' + '|[A-Za-z](?:' + ['n','h'].join('') + '|' + ['N','h'].join('') + ')[A-Z]' + '|(?:^|[^A-Za-z0-9_])(?:' + ['n','h'].join('') + '|' + ['N','H'].join('') + '|' + ['N','h'].join('') + '|' + ['n','H'].join('') + ')(?![A-Za-z0-9_])', 'u'), message: 'legacy prefixed identifier or bare legacy token', check: m => !insideIntegrityHash(m.input, m.index, m[0].length) },
   { id: 'seller-id', re: /\b(?:seller|supplier|brand|merchant|store|vendor)_?id\b["']?\s*[:=]\s*["']?\d{4,}/iu, message: 'hard-coded seller/brand id' },
 ];
+// npm integrity values ("integrity": "sha512-<base64>") are random base64 text and can contain any letter pair.
+function insideIntegrityHash(line, index, length) {
+  for (const m of line.matchAll(/"integrity":\s*"sha(?:1|256|384|512)-[A-Za-z0-9+/=]+"/g)) if (index >= m.index && index + length <= m.index + m[0].length) return true;
+  return false;
+}
 function legacyHit(line, extraHashes) {
   const tokens = line.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   const lengths = [5, 6, 7, 11];
@@ -43,7 +50,11 @@ export function scanText(text, file = '<text>', { allow = [], extraHashes = new 
   text.split(/\r?\n/u).forEach((rawLine, index) => {
     const line = maskOwnRepositoryReferences(rawLine);
     const hits = [];
-    for (const rule of RULES) { const m = rule.re.exec(line); if (m && (!rule.check || rule.check(m))) hits.push(rule); }
+    for (const rule of RULES) {
+      // Rules with a check look at every match on the line, so an exempt match (an integrity hash) cannot hide a later real one.
+      const ms = rule.check ? [...line.matchAll(new RegExp(rule.re.source, rule.re.flags.includes('g') ? rule.re.flags : rule.re.flags + 'g'))] : [rule.re.exec(line)].filter(Boolean);
+      if (ms.some(m => !rule.check || rule.check(m))) hits.push(rule);
+    }
     if (legacyHit(line, extraHashes)) hits.push({ id: 'legacy-name', message: 'private legacy name/id' });
     for (const hit of hits) {
       if (allow.some(a => a.rule === hit.id && (a.file === file || a.file === '*') && line.includes(a.text))) continue;
