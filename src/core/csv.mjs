@@ -184,4 +184,4 @@ export function renderReportCsv(resource,report,options={}) {
 // Shared serialization guards for the distinct stock profile. Existing report
 // formatting retains its original contract and exact two-decimal money fields.
 export const csvFormatPrimitives = Object.freeze({ Output, rawText, textCell, financialDate,
-  scopeCells, object, invalid, tooLarge, cellSize });
+  scopeCells, object, invalid, tooLarge, cellSize, moneyCell });

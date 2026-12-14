@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { FinanceService } from './core/service.mjs';
 import { renderReportCsv } from './core/csv.mjs';
 import { renderStockCsv } from './core/stock-csv.mjs';
+import { renderAgingCsv, renderVatCsv } from './core/report-csv.mjs';
 import { Sessions } from './auth.mjs';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -159,6 +160,33 @@ export function createApp({ dbPath = resolve(projectRoot, 'data', 'finance.sqlit
             'X-CSV-As-Of': report.asOf ?? 'all',
             'X-CSV-Dimension': report.partyId ?? report.cashAccountId ?? report.productId ?? '',
             'X-CSV-Snapshot': report.snapshotId,
+          }, safeLog);
+          return;
+        }
+        const reportCsvMatch = path.match(/^\/api\/companies\/([^/]+)\/(aging|vat-summary)\/export\.csv$/);
+        if (reportCsvMatch) {
+          if (req.method !== 'GET') fail(405, 'METHOD_NOT_ALLOWED', 'CSV yalnız GET isteğiyle indirilebilir.');
+          let companyId;
+          try { companyId = decodeURIComponent(reportCsvMatch[1]); } catch { fail(400, 'INVALID_PATH', 'Geçersiz şirket kimliği.'); }
+          const resource = reportCsvMatch[2], allowed = resource === 'aging' ? ['snapshot','asOf','referenceDate'] : ['snapshot','from','asOf'];
+          for (const name of url.searchParams.keys()) if (!allowed.includes(name) || url.searchParams.getAll(name).length !== 1) fail(400, 'CSV_QUERY', 'CSV rapor parametreleri geçersiz veya tekrarlı.');
+          const snapshot = url.searchParams.get('snapshot');
+          if (!snapshot || !/^[a-f0-9]{64}$/.test(snapshot)) fail(400, 'CSV_SNAPSHOT_REQUIRED', 'Önce raporu yükleyin; geçerli rapor anlık görüntüsü gereklidir.');
+          const params = Object.fromEntries([...url.searchParams].filter(([name]) => name !== 'snapshot'));
+          const report = service.read(user, companyId, resource, params);
+          // Aging binds the settlement list shown on screen; the VAT CSV binds the VAT report itself.
+          if ((resource === 'aging' ? report.settlementSnapshotId : report.snapshotId) !== snapshot) fail(409, 'REPORT_CHANGED', 'Rapor değişti. Raporu yenileyip CSV indirmeyi tekrar deneyin.');
+          const csv = (resource === 'aging' ? renderAgingCsv : renderVatCsv)(report, { maxBytes: csvMaxBytes, maxRecords: csvMaxSourceRows });
+          if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}\.csv$/.test(csv.filename)) fail(500, 'CSV_FILENAME', 'CSV dosya adı doğrulanamadı.');
+          await writeCsv(req, res, csv, {
+            'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store',
+            'Content-Disposition': `attachment; filename="${csv.filename}"`,
+            'Content-Length': String(csv.byteLength), 'X-CSV-Bytes': String(csv.byteLength),
+            'X-CSV-SHA256': csv.sha256, 'X-CSV-Profile': csv.profile,
+            'X-CSV-Report': resource, 'X-CSV-Company': report.companyId,
+            'X-CSV-As-Of': report.asOf ?? 'all', 'X-CSV-Dimension': '',
+            'X-CSV-Snapshot': report.snapshotId,
+            ...(resource === 'aging' ? { 'X-CSV-Source-Snapshot': report.settlementSnapshotId } : {}),
           }, safeLog);
           return;
         }
