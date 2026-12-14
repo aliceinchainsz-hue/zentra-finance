@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.15.0] - 2026-12-14
 ### Added
 - Receivables/payables aging (target 0.15.0): GET /api/companies/:id/aging?asOf=&referenceDate= groups open
   documents per party into not due, 1-30, 31-60, 61-90 and 90+ days overdue (rule AGING-DUE-BUCKETS-v1). It is a
@@ -33,6 +35,11 @@ All notable changes to this project are documented here. The format follows
 - Browser process observer tolerates processes that exit while /proc is read (ESRCH).
 ### Removed
 - Unused historical browser runner copies under test/artifacts (32 files, about 0.58 MB); no test referenced them.
+
+### Fixed (CI and robustness, since 0.14.0)
+- CI: stale cached SQLite statements on Node 24.15, cleanup order of temporary profiles on Windows, and the
+  browser sandbox setting for the acceptance run.
+- Privacy scan: also flags legacy prefixed identifiers.
 
 ## [0.14.0] - 2026-12-14
 First stable 0.14 release; includes everything from 0.14.0-rc.1 and 0.14.0-rc.2 below.

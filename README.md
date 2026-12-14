@@ -8,7 +8,7 @@
 [![Node.js 24](https://img.shields.io/badge/node-%3E%3D24.15%20%3C25-339933.svg)](https://nodejs.org)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
-License: [MIT](LICENSE) · Version: `0.14.0` · Node.js `>=24.15.0 <25`
+License: [MIT](LICENSE) · Version: `0.15.0` · Node.js `>=24.15.0 <25`
 
 [English](#english) · [Türkçe](#türkçe)
 
