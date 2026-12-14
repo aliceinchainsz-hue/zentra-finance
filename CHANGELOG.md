@@ -14,6 +14,13 @@ All notable changes to this project are documented here. The format follows
   (output vs input VAT) by month, source type and journal; reversals and commercial returns count in their own
   month. New "KDV özeti" tab on the Reports page. Strict parameter validation (unknown/duplicate -> 400).
 - docs/API.md: HTTP API reference (conventions, every route, aging and VAT details).
+- CSV export for aging and VAT summary: GET .../aging/export.csv and .../vat-summary/export.csv (profile FA-CSV-1,
+  BOM, quoted cells, decimal comma, TAB guard against formula injection). The required snapshot parameter binds
+  the file to the report on screen (409 REPORT_CHANGED when sources changed); the browser checks size and SHA-256.
+  Download buttons on the payments tracking tab and the KDV özeti tab.
+- VAT summary by tax rate (rule VAT-RATE-SOURCE-LINES-v1): rates[] in the report and per source, from the existing
+  invoice-line and returned-stock-line data (no schema change). Only exact matches are attributed; the rest is
+  listed as unattributed, so rate rows always add up to the totals. KDV özeti tab shows a rate table.
 ### Fixed
 - README stated schema 9; the current schema is 10. docs/github/ARCHITECTURE_AND_API.md stated schema 8.
 ### Changed
