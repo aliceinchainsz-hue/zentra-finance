@@ -19,21 +19,49 @@ const rateKey=value=>value===null?'':value;
  * Only an exact match is attributed; anything else stays "unattributed"
  * (taxRate null), so the rate rows always add up to the journal totals.
  */
+const DOCUMENT_RATE_SQL='SELECT tax_rate,SUM(tax) AS tax FROM document_lines'
+  +' WHERE document_id=(SELECT id FROM documents WHERE company_id=? AND id=?)'
+  +' GROUP BY tax_rate ORDER BY tax_rate';
+const RETURN_RATE_SQL='SELECT d.tax_rate,SUM(CASE WHEN s.tax_credit<0 THEN -s.tax_credit ELSE s.tax_credit END) AS tax'
+  +' FROM stock_lines s JOIN document_lines d ON d.id=s.document_line_id'
+  +' WHERE s.company_id=? AND s.movement_id=? GROUP BY d.tax_rate ORDER BY d.tax_rate';
+const VAT_LINES_FROM=' FROM journal_lines l JOIN journals j ON j.company_id=l.company_id AND j.id=l.journal_id WHERE ';
+const VAT_LINE_COLUMNS='SELECT l.account_code,l.debit,l.credit,j.id AS journal_id,j.number AS journal_number,j.date,'
+  +'j.source_type,j.source_id,j.reversal_of,j.description';
+
+/** Splits |amount| by rate weights only when the weights add up to it exactly; otherwise null. */
+function exactSplit(weights,amount) {
+  const size=abs(amount),sign=amount<0n?-1n:1n;
+  const total=weights.reduce((sum,w)=>sum+w.weight,0n);
+  if(total!==size)return null;
+  return weights.filter(w=>w.weight>0n).map(w=>({taxRate:w.taxRate,amount:sign*w.weight}));
+}
+
+/** Adds output/input VAT (and one journal) to the bucket stored under key, creating it from seed. */
+function accumulate(map,key,seed,outputVat,inputVat,countJournal=true) {
+  const bucket=map.get(key)??{...seed,outputVat:0n,inputVat:0n,...(countJournal?{journalCount:0}:{})};
+  bucket.outputVat=addExact(bucket.outputVat,outputVat);
+  bucket.inputVat=addExact(bucket.inputVat,inputVat);
+  if(countJournal)bucket.journalCount++;
+  map.set(key,bucket);
+}
+
 export function vatMethods({date,fail}) {
   return {
     _vatRateWeights(c,sourceType,sourceId) {
       if(sourceType==='document'||sourceType==='document-reversal')
-        return this._all('SELECT tax_rate,SUM(tax) AS tax FROM document_lines WHERE document_id=(SELECT id FROM documents WHERE company_id=? AND id=?) GROUP BY tax_rate ORDER BY tax_rate',c,sourceId).map(r=>({taxRate:r.tax_rate,weight:abs(BigInt(r.tax??0n))}));
+        return this._all(DOCUMENT_RATE_SQL,c,sourceId).map(r=>({taxRate:r.tax_rate,weight:abs(BigInt(r.tax??0n))}));
       if(sourceType==='stock-movement')
-        return this._all('SELECT d.tax_rate,SUM(CASE WHEN s.tax_credit<0 THEN -s.tax_credit ELSE s.tax_credit END) AS tax FROM stock_lines s JOIN document_lines d ON d.id=s.document_line_id WHERE s.company_id=? AND s.movement_id=? GROUP BY d.tax_rate ORDER BY d.tax_rate',c,sourceId).map(r=>({taxRate:r.tax_rate,weight:BigInt(r.tax??0n)}));
+        return this._all(RETURN_RATE_SQL,c,sourceId).map(r=>({taxRate:r.tax_rate,weight:BigInt(r.tax??0n)}));
       return [];
     },
     _vatSplit(c,journal,amount) {
       if(amount===0n)return [];
-      const size=abs(amount),sign=amount<0n?-1n:1n;
-      const attempt=weights=>{const total=weights.reduce((sum,w)=>sum+w.weight,0n);return total===size?weights.filter(w=>w.weight>0n).map(w=>({taxRate:w.taxRate,amount:sign*w.weight})):null;};
-      let split=attempt(this._vatRateWeights(c,journal.sourceType,journal.sourceId));
-      if(!split&&journal.reversalOf){const original=this._get('SELECT source_type,source_id FROM journals WHERE company_id=? AND id=?',c,journal.reversalOf);if(original)split=attempt(this._vatRateWeights(c,original.source_type,original.source_id));}
+      let split=exactSplit(this._vatRateWeights(c,journal.sourceType,journal.sourceId),amount);
+      if(!split&&journal.reversalOf) {
+        const original=this._get('SELECT source_type,source_id FROM journals WHERE company_id=? AND id=?',c,journal.reversalOf);
+        if(original)split=exactSplit(this._vatRateWeights(c,original.source_type,original.source_id),amount);
+      }
       return split??[{taxRate:null,amount}];
     },
     _vatSummary(c,asOf,params) {
@@ -43,9 +71,9 @@ export function vatMethods({date,fail}) {
       if(from){clauses.push('j.date>=?');args.push(from);}
       if(asOf){clauses.push('j.date<=?');args.push(asOf);}
       const where=clauses.join(' AND ');
-      const count=this._get('SELECT COUNT(*) AS count FROM journal_lines l JOIN journals j ON j.company_id=l.company_id AND j.id=l.journal_id WHERE '+where,...args).count;
+      const count=this._get('SELECT COUNT(*) AS count'+VAT_LINES_FROM+where,...args).count;
       if(count>BigInt(PROFILE_CAPACITY_ROWS))fail('VAT_SOURCE_TOO_LARGE','KDV özeti kaynak satırı sınırını aşıyor; daha dar bir tarih aralığı seçin.',413);
-      const lines=this._all('SELECT l.account_code,l.debit,l.credit,j.id AS journal_id,j.number AS journal_number,j.date,j.source_type,j.source_id,j.reversal_of,j.description FROM journal_lines l JOIN journals j ON j.company_id=l.company_id AND j.id=l.journal_id WHERE '+where+' ORDER BY j.date,j.created_at,j.id,l.line_no',...args);
+      const lines=this._all(VAT_LINE_COLUMNS+VAT_LINES_FROM+where+' ORDER BY j.date,j.created_at,j.id,l.line_no',...args);
       const journals=new Map(),months=new Map(),types=new Map(),rates=new Map();
       let output=0n,input=0n;
       for(const l of lines) {
@@ -55,19 +83,13 @@ export function vatMethods({date,fail}) {
         j.outputVat=addExact(j.outputVat,out);j.inputVat=addExact(j.inputVat,inp);journals.set(l.journal_id,j);
       }
       for(const j of journals.values()) {
-        const m=months.get(j.month)??{month:j.month,outputVat:0n,inputVat:0n,journalCount:0};
-        m.outputVat=addExact(m.outputVat,j.outputVat);m.inputVat=addExact(m.inputVat,j.inputVat);m.journalCount++;months.set(j.month,m);
-        const t=types.get(j.sourceType)??{sourceType:j.sourceType,outputVat:0n,inputVat:0n,journalCount:0};
-        t.outputVat=addExact(t.outputVat,j.outputVat);t.inputVat=addExact(t.inputVat,j.inputVat);t.journalCount++;types.set(j.sourceType,t);
+        accumulate(months,j.month,{month:j.month},j.outputVat,j.inputVat);
+        accumulate(types,j.sourceType,{sourceType:j.sourceType},j.outputVat,j.inputVat);
         const byRate=new Map();
-        for(const [field,amount] of [['outputVat',j.outputVat],['inputVat',j.inputVat]])for(const part of this._vatSplit(c,j,amount)) {
-          const entry=byRate.get(rateKey(part.taxRate))??{taxRate:part.taxRate,outputVat:0n,inputVat:0n};entry[field]=addExact(entry[field],part.amount);byRate.set(rateKey(part.taxRate),entry);
-        }
+        for(const part of this._vatSplit(c,j,j.outputVat))accumulate(byRate,rateKey(part.taxRate),{taxRate:part.taxRate},part.amount,0n,false);
+        for(const part of this._vatSplit(c,j,j.inputVat))accumulate(byRate,rateKey(part.taxRate),{taxRate:part.taxRate},0n,part.amount,false);
         j.rates=[...byRate.values()];
-        for(const entry of j.rates) {
-          const r=rates.get(rateKey(entry.taxRate))??{taxRate:entry.taxRate,outputVat:0n,inputVat:0n,journalCount:0};
-          r.outputVat=addExact(r.outputVat,entry.outputVat);r.inputVat=addExact(r.inputVat,entry.inputVat);r.journalCount++;rates.set(rateKey(entry.taxRate),r);
-        }
+        for(const entry of j.rates)accumulate(rates,rateKey(entry.taxRate),{taxRate:entry.taxRate},entry.outputVat,entry.inputVat);
       }
       const amounts=r=>({...r,outputVat:formatFixed(r.outputVat),inputVat:formatFixed(r.inputVat),netVat:formatFixed(addExact(r.outputVat,-r.inputVat))});
       const rateOrder=(a,b)=>a.taxRate===null?1:b.taxRate===null?-1:(a.taxRate.length-b.taxRate.length)||a.taxRate.localeCompare(b.taxRate);

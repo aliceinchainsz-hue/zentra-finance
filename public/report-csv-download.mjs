@@ -40,5 +40,8 @@ export async function readReportCsv(response, { resource, snapshotId, digest = b
 }
 
 export function reportCsvButton(resource, label = 'CSV indir') {
-  return '<div class="report-csv" data-testid="report-csv-' + resource + '"><button type="button" class="btn btn-secondary btn-small" data-action="report-csv" data-report="' + resource + '" data-testid="report-csv-download-' + resource + '">' + label + '</button> <span class="hint" role="status" data-testid="report-csv-status-' + resource + '"></span></div>';
+  const button = '<button type="button" class="btn btn-secondary btn-small" data-action="report-csv"'
+    + ' data-report="' + resource + '" data-testid="report-csv-download-' + resource + '">' + label + '</button>';
+  const status = '<span class="hint" role="status" data-testid="report-csv-status-' + resource + '"></span>';
+  return '<div class="report-csv" data-testid="report-csv-' + resource + '">' + button + ' ' + status + '</div>';
 }
