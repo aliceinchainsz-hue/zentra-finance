@@ -41,7 +41,7 @@ hash-chained audit log, and verified backup/restore into a fresh target.
 - **Runtime:** Node.js 24.15+ only. **Zero npm dependencies**: no bundler, no build step, no native add-ons.
   Persistence uses the built-in `node:sqlite` (`DatabaseSync`), HTTP uses `node:http`.
 - **`src/core/`**: domain services (`service.mjs` coordinates commands, roles, verification, audit,
-  idempotency and reports; `schema.mjs` holds the schema and all registered migrations; current schema 9).
+  idempotency and reports; `schema.mjs` holds the schema and all registered migrations; current schema 10).
 - **`src/server.mjs`**: authoritative local HTTP routes (`/api/login`, `/api/session`,
   `/api/companies/:companyId/...`, `/api/account/...`, `/health`).
 - **`public/`**: same-origin static UI (plain ES modules, no framework).
@@ -49,7 +49,7 @@ hash-chained audit log, and verified backup/restore into a fresh target.
 - **`test/`**: `node:test` suites; `test/artifacts/` holds frozen historical source fixtures used by
   compatibility and migration tests.
 
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/INTEROP_FORMAT.md](docs/INTEROP_FORMAT.md), [docs/github/ARCHITECTURE_AND_API.md](docs/github/ARCHITECTURE_AND_API.md) and
+More detail: [docs/API.md](docs/API.md) (HTTP API reference), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/INTEROP_FORMAT.md](docs/INTEROP_FORMAT.md), [docs/github/ARCHITECTURE_AND_API.md](docs/github/ARCHITECTURE_AND_API.md) and
 [docs/contracts/CONTRACT.md](docs/contracts/CONTRACT.md).
 
 ### Security model (local by design)
@@ -112,6 +112,12 @@ FINANCE_DB=<new-profile-directory>/finance.sqlite npm start
 Backups (`npm run backup`) are written to a `backups` folder next to the selected data file;
 `npm run restore` only publishes into a new, empty target.
 
+### Aging and VAT summary
+- Receivables/payables aging per party (not due, 1-30, 31-60, 61-90, 90+ days): GET /api/companies/:id/aging,
+  also shown on the payments tracking tab.
+- Monthly VAT summary (output VAT 391 vs input VAT 191, reversals and returns included): GET
+  /api/companies/:id/vat-summary, Reports -> "KDV özeti". See [docs/API.md](docs/API.md).
+
 ### Capacity and barcodes
 - ZENTRA_CAPACITY_MIB (16-128, default 16) sets the verified profile capacity; the default is measured
   (npm run bench:verify). The sidebar shows "Kapasite: %N kullanıldı" (GET /api/companies/:id/capacity) and
@@ -158,7 +164,7 @@ audit kaydı ve yeni hedefe doğrulanmış yedek/geri yükleme kullanır.
 - **Çalışma ortamı:** yalnız Node.js 24.15+. **Sıfır npm bağımlılığı**: bundler, build adımı veya native
   eklenti yok. Veri katmanı yerleşik `node:sqlite` (`DatabaseSync`), HTTP katmanı `node:http`.
 - **`src/core/`**: alan servisleri (`service.mjs` komut, rol, doğrulama, audit, idempotency ve
-  raporları yönetir; `schema.mjs` şema ve kayıtlı geçişleri içerir; güncel şema 9).
+  raporları yönetir; `schema.mjs` şema ve kayıtlı geçişleri içerir; güncel şema 10).
 - **`src/server.mjs`**: yerel HTTP rotaları. **`public/`**: çerçevesiz, aynı kaynaklı arayüz.
 - **`scripts/`**: başlatıcı, ilk yönetici kurulumu, yedek/geri yükleme ve doğrulama araçları.
 - **`test/`**: `node:test` paketleri; `test/artifacts/` uyumluluk testleri için dondurulmuş tarihsel kaynaklar.
@@ -212,6 +218,12 @@ verilmez. Profil dizini önceden bulunmamalı, üst dizin mevcut kullanıcıya a
 FINANCE_DB=<yeni-profil-dizini>/finance.sqlite npm start
 # http://127.0.0.1:4326 adresini açın
 ```
+
+### Yaşlandırma ve KDV özeti
+- Cari bazında alacak/borç yaşlandırma (vadesi gelmemiş, 1-30, 31-60, 61-90, 90+ gün): GET /api/companies/:id/aging,
+  ödeme sayfasındaki vadeli işlem takibinde de görünür.
+- Aylık KDV özeti (391 hesaplanan, 191 indirilecek; ters kayıt ve iadeler dahil): GET /api/companies/:id/vat-summary,
+  Raporlar -> "KDV özeti". Ayrıntı: [docs/API.md](docs/API.md).
 
 ### Kapasite ve barkod
 - ZENTRA_CAPACITY_MIB (16-128, varsayılan 16) doğrulanan profil kapasitesini belirler; varsayılan ölçüme dayanır

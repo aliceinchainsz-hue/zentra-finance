@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Receivables/payables aging (target 0.15.0): GET /api/companies/:id/aging?asOf=&referenceDate= groups open
+  documents per party into not due, 1-30, 31-60, 61-90 and 90+ days overdue (rule AGING-DUE-BUCKETS-v1). It is a
+  pure projection of the settlement list (shared module public/aging.mjs; settlementSnapshotId links both) and
+  its totals must equal the list totals. The payments tracking tab shows the same tables without an extra request.
+- Monthly VAT summary: GET /api/companies/:id/vat-summary?[from=]&[asOf=] reads posted journal lines on 391/191
+  (output vs input VAT) by month, source type and journal; reversals and commercial returns count in their own
+  month. New "KDV özeti" tab on the Reports page. Strict parameter validation (unknown/duplicate -> 400).
+- docs/API.md: HTTP API reference (conventions, every route, aging and VAT details).
+### Fixed
+- README stated schema 9; the current schema is 10. docs/github/ARCHITECTURE_AND_API.md stated schema 8.
 ### Changed
 - Browser scripts run on plain playwright-core: local expect/poll helper (test/support/browser-expect.mjs, browser-runtime.mjs),
   artifacts in a temporary folder under os.tmpdir() (removed after a successful run) instead of fixed test/artifacts folders.

@@ -8,5 +8,6 @@
 | **Security / Güvenlik** | [SECURITY.md](../SECURITY.md), [Single-user source](github/SINGLE_USER_SOURCE.md), [Asset rights](github/ASSET_RIGHTS.md) |
 | **Interop / Veri aktarımı** | [INTEROP_FORMAT.md](INTEROP_FORMAT.md), [example bundle](examples/interop-v1.json), UI: `http://127.0.0.1:<port>/interop.html` |
 | **Performance / Performans** | [PERFORMANCE.md](PERFORMANCE.md) (FIN-002 scaling curve, capacity ceiling) |
+| **API reference / API başvurusu** | [API.md](API.md): every HTTP route, conventions, aging and VAT summary |
 | **Developer / Geliştirici** | [CONTRIBUTING.md](../CONTRIBUTING.md), [Account-free tests](github/ACCOUNT_FREE_TESTS.md), [Verification resources](github/VERIFICATION_RESOURCES.md), [CHANGELOG.md](../CHANGELOG.md), [PUBLISHING.md](PUBLISHING.md) |
 | **History / Tarihçe** | [history/](history/) — release history (TR), design decisions and the transfer/ removal note. Internal process notes from private development were removed for publication. |
