@@ -68,6 +68,11 @@ try{
   assert.equal(mobileRail,true,'Narrow rail shows multiple separated items and scrolls to the rest.');
   await page.screenshot({path:join(out,'finance-overview-390x844.png'),animations:'disabled'});
   checks.push('390x844 workspace fits without page overflow; reduced-motion slider is instantaneous.');
+  await page.locator('.mobile-logout').click();
+  await ui('login-form').waitFor();
+  assert.equal(await page.locator('.hub-rail-lens').count(),0);
+  assert.equal(await ui('login-password').inputValue(),'');
+  checks.push('Presentation lens unmounts on logout without becoming an authentication dependency.');
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.equal(app.service.verifyAll().ok,true);
   checks.push('No browser errors, no external network requests, and financial integrity verification remains green.');
 } finally {

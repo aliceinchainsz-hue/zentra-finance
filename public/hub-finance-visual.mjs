@@ -3,7 +3,7 @@ const lens = document.createElement('span');
 lens.className = 'hub-rail-lens';
 lens.setAttribute('aria-hidden','true');
 const policy = matchMedia('(prefers-reduced-motion: reduce)');
-let activeNav, previous, resize, flight;
+let activeNav, previous, resize, flight, ownerObserver;
 function geometry(nav, item) {
   const parent = nav.getBoundingClientRect(), target = item.getBoundingClientRect();
   return { x:target.left-parent.left+nav.scrollLeft-nav.clientLeft, y:target.top-parent.top+nav.scrollTop-nav.clientTop, w:target.width, h:target.height, viewport: innerWidth };
@@ -31,6 +31,14 @@ export function mountFinanceVisual(shell, page) {
   if (!nav) return;
   resize?.disconnect();
   activeNav = nav;
+  // App shell replacement is presentation ownership, not an auth hook.
+  // During synchronous navigation the new rail is mounted before this observer runs.
+  if (!ownerObserver && typeof MutationObserver === 'function' && shell.parentNode) {
+    ownerObserver = new MutationObserver(() => {
+      if (activeNav && !activeNav.isConnected) clearFinanceVisual();
+    });
+    ownerObserver.observe(shell.parentNode,{childList:true});
+  }
   nav.prepend(lens);
   nav.classList.add('hub-lens-ready');
   position(true);
@@ -40,7 +48,8 @@ export function mountFinanceVisual(shell, page) {
     for(const item of nav.querySelectorAll('.nav-item')) resize.observe(item);
   }
 }
-export function clearFinanceVisual() {
+function clearFinanceVisual() {
+  ownerObserver?.disconnect(); ownerObserver = undefined;
   resize?.disconnect(); flight?.cancel(); lens.remove();
   activeNav = undefined; previous = undefined;
 }

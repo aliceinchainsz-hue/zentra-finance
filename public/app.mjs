@@ -1,4 +1,4 @@
-import { mountFinanceVisual, clearFinanceVisual } from './hub-finance-visual.mjs';
+import { mountFinanceVisual } from './hub-finance-visual.mjs';
 import {documentEvidenceBody,documentEvidenceRequest} from './document-evidence-ui.mjs';
 import { capacityIndicatorHtml, capacityIndicatorClass, applyCapacityBar } from './capacity-ui.mjs';
 import { parseApiResponse, editableApiError } from './api-client.mjs';
@@ -93,7 +93,6 @@ const sameBoundary = context => context.sessionGeneration===state.sessionGenerat
 const sameSession = context => Boolean(context.userId) && sameBoundary(context);
 const cancelledSession = () => Object.assign(new Error('Oturum veya çalışma görünümü değişti.'),{code:'CANCELLED_SESSION'});
 function sessionBoundary(session=null) {
-  clearFinanceVisual();
   state.documentDraft?.reset();
   state.formLeave?.reset();
   cancelCsv({clear:true});releaseDownloadUrls();
