@@ -2,7 +2,7 @@
 
 ## English
 
-- Introduces the Zentra Hub visual language: furniture-free architectural backdrop on the overview, cool translucent glass, restrained contrast, and a single sliding navigation selector. Existing Finance screens, labels, functionality and financial calculations are unchanged.
+- Introduces the Zentra Hub visual language: a shared abstract backdrop across the workspace, including the overview, cool translucent glass, restrained contrast, and a single sliding navigation selector. Existing Finance screens, labels, functionality and financial calculations are unchanged.
 - Tightens repository safeguards: pinned CI actions, automated dependency review configuration, an updated security policy and a release checklist.
 - No database migration, runtime npm dependency, telemetry or external service is added.
 
@@ -10,7 +10,7 @@
 
 ## Türkçe
 
-- Genel bakışta mobilyasız mimari fon, soğuk füme cam, kontrollü kontrast ve tek kayan menü seçicisiyle Zentra Hub görsel dili. Önceki ekranlar, metinler, işlemler ve muhasebe hesapları değişmedi.
+- Genel bakış ve diğer sekmelerde ortak soyut arka plan, soğuk füme cam, kontrollü kontrast ve tek kayan menü seçicisiyle Zentra Hub görsel dili. Önceki ekranlar, metinler, işlemler ve muhasebe hesapları değişmedi.
 - GitHub otomasyonları sabitlendi; bağımlılık kontrolü, güvenlik politikası ve yayın kontrol listesi güncellendi.
 - Yeni veri şeması, çalışma zamanı npm bağımlılığı, telemetri veya dış servis yok.
 

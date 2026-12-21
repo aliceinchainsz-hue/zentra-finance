@@ -10,7 +10,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - Reproducible authenticated browser evidence for the visual presentation and a verified backup/restore.
 ### Changed
-- Adopt Zentra Hub glass surfaces, abstract/architectural backdrops, finer visual density,
+- Adopt Zentra Hub glass surfaces, the shared abstract backdrop, finer visual density,
   the shared sliding navigation selector, and a reduced-motion treatment. Preserve Finance
   screens, routes, copy, data, and application behavior.
 - Update README previews using synthetic data from authenticated browser runs.
