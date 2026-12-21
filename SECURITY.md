@@ -2,18 +2,11 @@
 
 ## Supported versions
 
-| Version | Supported |
-| ------- | --------- |
-| 0.13.x  | ✅ |
-| < 0.13  | ❌ |
+Only the latest patch in the 0.15.x release series receives security fixes. Older release series are unsupported.
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue. Report privately via GitHub's
-"Report a vulnerability" (Security Advisories) on this repository. Include affected version, steps to
-reproduce and impact. We aim to acknowledge reports within 7 days.
-
-Lütfen güvenlik açıklarını herkese açık issue olarak değil, GitHub Security Advisories üzerinden özel olarak bildirin.
+Do not open a public issue. [Report a vulnerability privately](https://github.com/aliceinchainsz-hue/zentra-finance/security/advisories/new). Include the affected version, impact and reproduction steps with synthetic data. Do not share credentials, backups or real records. We aim to acknowledge reports within 7 days.
 
 ## Security design
 

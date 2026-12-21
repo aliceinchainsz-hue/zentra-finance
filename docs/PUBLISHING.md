@@ -51,3 +51,5 @@ run `npm run privacy` and the trace scan on that commit before pushing.
 
 test/artifacts/schema-v9-baseline-v0140rc1 (about 0.7 MB) is the frozen schema v9 writer/reader that
 test/schema-v10.test.mjs needs (genuine v9 profiles, v9 reader against v10 files); keep it in the published tree.
+
+For every new tag and public release, use the [release acceptance checklist](RELEASE-CHECKLIST.md).

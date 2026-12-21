@@ -8,11 +8,13 @@
 [![Node.js 24](https://img.shields.io/badge/node-%3E%3D24.15%20%3C25-339933.svg)](https://nodejs.org)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
-License: [MIT](LICENSE) · Version: `0.15.0` · Node.js `>=24.15.0 <25`
+License: [MIT](LICENSE) · Version: `0.15.1` · Node.js `>=24.15.0 <25`
 
 [English](#english) · [Türkçe](#türkçe)
 
-![Zentra Finance dashboard with synthetic demo data / sentetik demo verisiyle genel bakış](docs/assets/zentra-finance-dashboard.jpg)
+![Zentra Finance dashboard with synthetic demo data / sentetik demo verisiyle genel bakış](docs/assets/zentra-finance-dashboard-0151.png)
+
+[Compact-window preview / Dar pencere görünümü](docs/assets/zentra-finance-mobile-0151.png) · [v0.15.1 notes / Sürüm notları](docs/RELEASE-0.15.1.md)
 
 **Try it in one command / Tek komutla deneyin** (Node.js 24.15+, no install step / kurulum adımı yok):
 

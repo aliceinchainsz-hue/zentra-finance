@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-22
+### Added
+- Reproducible authenticated browser evidence for the visual presentation and a verified backup/restore.
+### Changed
+- Adopt Zentra Hub glass surfaces, the shared abstract backdrop, finer visual density,
+  the shared sliding navigation selector, and a reduced-motion treatment. Preserve Finance
+  screens, routes, copy, data, and application behavior.
+- Update README previews using synthetic data from authenticated browser runs.
+### Security
+- Pin GitHub CI actions to full commits, configure Dependabot for npm and GitHub Actions,
+  and refresh the security and release checklist documentation.
+- No schema migration, runtime dependency or network policy change.
+
+
 ## [0.15.0] - 2026-12-14
 ### Added
 - Receivables/payables aging (target 0.15.0): GET /api/companies/:id/aging?asOf=&referenceDate= groups open
