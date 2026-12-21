@@ -61,6 +61,11 @@ try{
   await ui('nav-overview').click();await waitIdle();
   assert.equal(await page.locator('.hub-rail-lens').evaluate(e=>e.getAnimations().length),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const mobileRail=await page.locator('.sidebar nav').evaluate(nav=>{
+    const rail=nav.getBoundingClientRect(),[a,b]=[...nav.querySelectorAll('.nav-item')].slice(0,2).map(x=>x.getBoundingClientRect());
+    return a.right<=b.left && b.right<=rail.right+1 && nav.scrollWidth>nav.clientWidth;
+  });
+  assert.equal(mobileRail,true,'Narrow rail shows multiple separated items and scrolls to the rest.');
   await page.screenshot({path:join(out,'finance-overview-390x844.png'),animations:'disabled'});
   checks.push('390x844 workspace fits without page overflow; reduced-motion slider is instantaneous.');
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.equal(app.service.verifyAll().ok,true);

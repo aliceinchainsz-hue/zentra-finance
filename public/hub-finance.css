@@ -108,6 +108,6 @@ tbody tr:hover{background:#a7cfff18}
   .detail-dialog[open]{animation:hub-finance-enter 255ms var(--hub-ease) both}
 }
 @media(max-width:960px){.login-story{margin:14px}.content{padding-top:20px}.metrics,.dashboard-grid{gap:10px}}
-@media(max-width:720px){.sidebar{border-radius:0}.sidebar nav{min-width:0}.sidebar .nav-item{flex:0 0 auto;min-width:58px;padding-inline:8px;border-radius:14px}.topbar{height:auto;min-height:56px}.login-story{margin:10px}.login-card{padding:20px}.content .metric{padding:12px 13px}.card-body,.card-heading{padding:11px 12px}td,th{padding-block:8px}}
+@media(max-width:720px){.sidebar{border-radius:0}.sidebar nav{min-width:0}.sidebar .nav-item{flex:0 0 auto;width:max-content;min-width:58px;padding-inline:8px;border-radius:14px}.topbar{height:auto;min-height:56px}.login-story{margin:10px}.login-card{padding:20px}.content .metric{padding:12px 13px}.card-body,.card-heading{padding:11px 12px}td,th{padding-block:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 @media(forced-colors:active){.hub-rail-lens{border:2px solid Highlight;box-shadow:none;background:Canvas}.sidebar .nav-item.active{color:HighlightText;background:Highlight}}
