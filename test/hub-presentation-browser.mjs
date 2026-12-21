@@ -43,6 +43,21 @@ try{
   await ui('login-password').fill(fixture.input.password);
   await ui('login-submit').click();await ui('nav-overview').waitFor();await waitIdle();
   assert.equal(await page.locator('.shell').getAttribute('data-hub-scene'),'room');
+  const headingEntrance=await page.locator('.page-heading').first().evaluate(async heading=>{
+    heading.style.animationName='none';
+    void heading.offsetWidth;
+    heading.style.removeProperty('animation-name');
+    const [animation]=heading.getAnimations();
+    if(!animation)return null;
+    animation.pause();
+    await animation.ready;
+    animation.currentTime=0;
+    const start={opacity:getComputedStyle(heading).opacity,transform:getComputedStyle(heading).transform};
+    animation.finish();
+    return start;
+  });
+  assert.deepEqual(headingEntrance,{opacity:'1',transform:'matrix(1, 0, 0, 1, 0, 7)'});
+  checks.push('Room heading remains fully opaque from the first frame while retaining its 7px arrival slide.');
   assert.match(await page.locator('body').evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/hub-room\.png/);
   await page.screenshot({path:join(out,'finance-overview-1440x900.png'),animations:'disabled'});
   checks.push('Existing login and financial overview work at 1440x900/DPR1; computed Hub glass and original room asset applied.');

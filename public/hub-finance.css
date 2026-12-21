@@ -100,9 +100,12 @@ tbody tr:hover{background:#a7cfff18}
 .toast.error{background:#502c37;color:#ffbec7}
 .skip-link{background:#d6e8ff;color:#11243b}
 @keyframes hub-finance-enter{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:none}}
+/* The overview header stays legible over the room backdrop throughout arrival. */
+@keyframes hub-finance-heading-enter{from{transform:translateY(7px)}to{transform:none}}
 @media(prefers-reduced-motion:no-preference){
   .login-card{animation:hub-finance-enter 290ms var(--hub-ease) both}
   .content .page-heading{animation:hub-finance-enter 260ms var(--hub-ease) both}
+  .shell[data-hub-scene="room"] .content .page-heading{animation-name:hub-finance-heading-enter}
   .content .metrics{animation:hub-finance-enter 335ms var(--hub-ease) 30ms both}
   .content .dashboard-grid{animation:hub-finance-enter 470ms var(--hub-ease) 75ms both}
   .detail-dialog[open]{animation:hub-finance-enter 255ms var(--hub-ease) both}
