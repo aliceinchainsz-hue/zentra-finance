@@ -58,9 +58,14 @@ try{
   });
   assert.deepEqual(headingEntrance,{opacity:'1',transform:'matrix(1, 0, 0, 1, 0, 7)'});
   checks.push('Room heading remains fully opaque from the first frame while retaining its 7px arrival slide.');
-  assert.match(await page.locator('body').evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/hub-room\.png/);
+  const sceneBackground=()=>page.locator('body').evaluate(e=>{
+    const style=getComputedStyle(e,'::before');
+    return [style.backgroundImage,style.backgroundPosition,style.backgroundSize,style.backgroundRepeat];
+  });
+  const overviewBackground=await sceneBackground();
+  assert.match(overviewBackground[0],/hub-abstract\.svg/);
   await page.screenshot({path:join(out,'finance-overview-1440x900.png'),animations:'disabled'});
-  checks.push('Existing login and financial overview work at 1440x900/DPR1; computed Hub glass and original room asset applied.');
+  checks.push('Existing login and financial overview work at 1440x900/DPR1; computed Hub glass and common abstract backdrop applied.');
   await page.locator('.hub-rail-lens').evaluate(e=>{window.originalLens=e;});
   await ui('nav-parties').click();
   const lookup=await page.locator('.hub-rail-lens').evaluate(e=>({same:e===window.originalLens,animations:e.getAnimations().map(a=>a.effect.getTiming().duration)}));
@@ -68,6 +73,7 @@ try{
   await waitIdle();
   assert.equal(await ui('nav-parties').getAttribute('aria-current'),'page');
   assert.equal(await page.locator('.shell').getAttribute('data-hub-scene'),'abstract');
+  assert.deepEqual(await sceneBackground(),overviewBackground);
   await page.getByText('Sentetik cari hesap',{exact:true}).waitFor();
   await page.screenshot({path:join(out,'finance-table-1440x900.png'),animations:'disabled'});
   checks.push('The same slider node animates for 335ms, stays presentation-only, and navigation retains the real synthetic table.');

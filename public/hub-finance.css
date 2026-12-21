@@ -19,7 +19,6 @@
 }
 body::before{position:fixed;inset:0;z-index:-1;pointer-events:none;content:"";background:url("/hub-abstract.svg") center/100% 100% no-repeat}
 body{isolation:isolate;min-height:100vh}
-body:has(.shell[data-hub-scene="room"])::before{background:linear-gradient(135deg,#10182014,#090c13a0),url("/hub-room.png") center 52%/cover no-repeat}
 h1,h2,h3,.brand-name{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
 h1{font-size:clamp(26px,2.5vw,39px);font-weight:650;letter-spacing:-.035em}
 h2{font-weight:620;letter-spacing:-.02em}
