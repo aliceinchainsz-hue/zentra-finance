@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ## [0.15.1] - 2026-12-22
+### Added
+- Reproducible authenticated browser evidence for the visual presentation and a verified backup/restore.
 ### Changed
 - Adopt Zentra Hub glass surfaces, abstract/architectural backdrops, finer visual density,
   the shared sliding navigation selector, and a reduced-motion treatment. Preserve Finance

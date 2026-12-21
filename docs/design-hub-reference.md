@@ -2,7 +2,7 @@
 
 Scope: Finance v0.15.0 presentation only. The release tag resolves to `a38143404242d3bd3c3dd1ed129c0654fb07a4fd`, the same commit as the public main branch when the work began. No translated/replaced copy, added functionality, data model change, new product route, or private profile is part of the mapping.
 
-Primary reference: [Zentra Hub Community v0.1.0](https://github.com/aliceinchainsz-hue/zentra-hub-community/tree/v0.1.0), MIT.
+Primary reference: Zentra Hub Community release tag v0.1.0 (MIT).
 - `public/hub-abstract.svg` is the original Hub backdrop extracted from `smoke.cjs`.
 - `public/hub-room.png` derives from the original furniture-free Hub room raster embedded in `ledger.css`; converted to PNG so Finance can serve it through its existing static MIME allowlist.
 - `public/hub-finance.css` maps Hub material tokens from `glass.css` and `ledger.css` to existing Finance components.
