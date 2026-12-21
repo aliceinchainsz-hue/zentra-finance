@@ -93,6 +93,7 @@ const sameBoundary = context => context.sessionGeneration===state.sessionGenerat
 const sameSession = context => Boolean(context.userId) && sameBoundary(context);
 const cancelledSession = () => Object.assign(new Error('Oturum veya çalışma görünümü değişti.'),{code:'CANCELLED_SESSION'});
 function sessionBoundary(session=null) {
+  clearFinanceVisual();
   state.documentDraft?.reset();
   state.formLeave?.reset();
   cancelCsv({clear:true});releaseDownloadUrls();
@@ -214,7 +215,6 @@ function lockLoginControls() {
   const waiting=$('[data-testid="auth-waiting"]');if(waiting)waiting.hidden=!state.authBusy;
 }
 function renderLogin(error='') {
-  clearFinanceVisual();
   $('#app').innerHTML=`<main class="login"><section class="login-story"><div class="brand-lockup" aria-label="Zentra Finance"><span class="brand-name">Zentra Finance</span><span class="brand-tag">Finans çalışma alanı</span></div><h1>Finansınızın<br>her hareketi,<br>bir bütün içinde.</h1><p>Satıştan tahsilata, belgeden rapora. İşlemlerinizi kaynağıyla birlikte takip ettiğiniz sade bir çalışma alanı.</p><div class="login-proof"><span>${icon('check')} Kesin ondalık hesap</span><span>${icon('shield')} İzlenebilir kayıt</span></div></section><section class="login-panel"><div class="login-card"><span class="eyebrow">Yerel çalışma alanı</span><h2>Hesabınıza giriş yapın</h2><p class="subtext">Yetkinize ait şirketler ve finans kayıtları burada.</p><form data-form="login" data-testid="login-form">${field('Yerel kullanıcı adı','username','',{type:'text',test:'login-username',id:'login-username'})}${field('Parola','password','',{type:'password',test:'login-password',id:'login-password'})}<div class="form-error" role="alert">${esc(error)}</div><button type="submit" class="btn btn-primary full-width" data-testid="login-submit"${state.authBusy?' disabled aria-busy="true"':''}>${state.authBusy?'Oturum kapatılıyor…':'Giriş yap'} ${icon('arrow')}</button><p class="hint" role="status" data-testid="auth-waiting"${state.authBusy?'':' hidden'}>Oturum işlemi tamamlanana kadar giriş alanları ve hesap seçimi kullanılamaz.</p></form><p class="muted">Yetkili kullanıcı hesabınızla giriş yapın. Yeni veri profili için güvenli ilk yönetici kurulumu gerekir; otomatik örnek hesap oluşturulmaz.</p><p class="scope">Bu yerel paket; şirket, cari hesap, satış/alış, kasa/banka, ürün/stok ve kaynaklarına bağlı raporları içerir. Banka bağlantısı ve e-belge gönderimi kapsam dışındadır.</p></div></section></main>`;
   lockLoginControls();
 }
