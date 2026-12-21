@@ -7,7 +7,9 @@ const resources = await checkResources();
 const directory = resolve('test', 'artifacts', 'verification');
 mkdirSync(directory, { recursive: true });
 const result = { at: new Date().toISOString(), resources, syntax: null, tests: null, ok: false };
-const runner = createVerificationRunner();
+// Full serial coverage can take 10+ minutes on Windows; other runner callers keep the 120 s bound.
+const FULL_SUITE_TIMEOUT_MS = 900_000;
+const runner = createVerificationRunner({ maxCommandTimeoutMs: FULL_SUITE_TIMEOUT_MS });
 async function execute(name, args, logName, timeoutMs) {
   const chunks = []; let bytes = 0, receipt, error;
   const capture = chunk => {
@@ -28,7 +30,7 @@ if (resources.allowed) {
   result.syntax = { exitCode: syntax.exitCode, error: syntax.error, errorCode: syntax.errorCode, receipt: syntax.receipt };
   if (syntax.exitCode === 0) {
     const files = readdirSync('test').filter(name => name.endsWith('.test.mjs')).map(name => resolve('test', name));
-    const tests = await execute('tests', ['--test', '--test-concurrency=1', '--test-reporter=tap', ...files], 'tests.tap', 120_000);
+    const tests = await execute('tests', ['--test', '--test-concurrency=1', '--test-reporter=tap', ...files], 'tests.tap', FULL_SUITE_TIMEOUT_MS);
     const count = label => Number(tests.log.match(new RegExp(`^# ${label} (\\d+)\\s*$`, 'm'))?.[1] || 0);
     result.tests = { exitCode: tests.exitCode, total: count('tests'), passed: count('pass'), failed: count('fail'),
       skipped: count('skipped'), error: tests.error, errorCode: tests.errorCode, receipt: tests.receipt };

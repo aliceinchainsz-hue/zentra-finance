@@ -4,14 +4,17 @@ import { spawnOwnedVerificationChild, cancelOwnedVerificationChild } from './own
 import { isManagedVerificationCommand, attachManagedCoordinator } from './managed-verification.mjs';
 export { spawnOwnedVerificationChild, cancelOwnedVerificationChild } from './owned-verification-child.mjs';
 const coded = (message, code) => Object.assign(new Error(message), { code });
-function duration(value) {
-  if (!Number.isSafeInteger(value) || value < 1 || value > 120_000) throw new TypeError('Invalid lifecycle timeout');
+const STANDARD_TIMEOUT_MS = 120_000;
+const MAX_COMMAND_TIMEOUT_MS = 900_000;
+function duration(value, maximum = STANDARD_TIMEOUT_MS) {
+  if (!Number.isSafeInteger(value) || value < 1 || value > maximum) throw new TypeError('Invalid lifecycle timeout');
   return value;
 }
 
 export function createVerificationRunner({ admit = gate, watch = monitor, graceMs = 1000,
-  closeTimeoutMs = 5000 } = {}) {
+  closeTimeoutMs = 5000, maxCommandTimeoutMs = STANDARD_TIMEOUT_MS } = {}) {
   duration(graceMs); duration(closeTimeoutMs);
+  duration(maxCommandTimeoutMs, MAX_COMMAND_TIMEOUT_MS);
   let failure = null, running = false, generation = 0;
   const latch = error => {
     failure ??= error instanceof Error ? error : Object.assign(coded('Verification operation threw a non-Error value',
@@ -19,10 +22,10 @@ export function createVerificationRunner({ admit = gate, watch = monitor, graceM
     return failure;
   };
   async function run(command, { cwd, env, onStdout = () => {}, onStderr = () => {}, onSpawn = () => {},
-    timeoutMs = 120_000 } = {}) {
+    timeoutMs = STANDARD_TIMEOUT_MS } = {}) {
     if (failure) throw failure;
     if (running) throw coded('Verification commands must run serially', 'VERIFICATION_COMMAND_ALREADY_RUNNING');
-    duration(timeoutMs); running = true;
+    duration(timeoutMs, maxCommandTimeoutMs); running = true;
     let resources, handle, guard, cancellation, deadline, managed;
     let releaseFailure;
     const stopped = new Promise(resolve => { releaseFailure = resolve; });
