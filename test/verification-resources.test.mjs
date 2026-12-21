@@ -210,6 +210,24 @@ test('already closed owned child is never signalled by later cleanup', async t =
   t.diagnostic('CLOSED_NO_SIGNAL_RECEIPT ' + JSON.stringify(cleanup));
 });
 
+test('long command deadlines require explicit bounded opt-in without widening cleanup limits', async t => {
+  const normal = controlled(t), extended = controlled(t, { maxCommandTimeoutMs: 900_000 });
+  for (const [context, timeoutMs] of [[normal, 120_001], [extended, 900_001]]) {
+    await assert.rejects(context.runner.run(command('natural'), {
+      ...options, timeoutMs, onSpawn: context.onSpawn,
+    }), TypeError);
+    assert.equal(context.starts(), 0);
+  }
+  assert.throws(() => createVerificationRunner({ maxCommandTimeoutMs: 900_001 }), TypeError);
+  assert.throws(() => createVerificationRunner({
+    maxCommandTimeoutMs: 900_000, closeTimeoutMs: 120_001,
+  }), TypeError);
+  const receipt = await extended.runner.run(command('natural'), {
+    ...options, timeoutMs: 900_000, onSpawn: extended.onSpawn,
+  });
+  assert.equal(receipt.directChildCleanupProven, true);
+  assert.equal(receipt.cancellation, null);
+});
 test('wall deadline cancels only the owned child and blocks next command', async t => {
   const control = controlled(t), started = Date.now();
   const failure = await rejectedRun(control.runner.run(command('cooperative'), { ...options, timeoutMs: 100,
