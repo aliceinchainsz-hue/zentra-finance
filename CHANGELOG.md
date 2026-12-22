@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## 0.15.2
+
+- Added the Zentra Hub mark to the Finance workspace and browser tab.
+- Added a Windows desktop entry point with a one-time graphical first-account form. Existing profiles and terminal setup are unchanged.
+
 ## [Unreleased]
 
 ## [0.15.1] - 2026-12-22

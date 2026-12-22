@@ -252,3 +252,10 @@ dışındaki platformlarda otomatik olarak atlanır. CI, tam paketi Node 24 üze
 ### Katkı ve güvenlik
 
 [CONTRIBUTING.md](CONTRIBUTING.md) ve [SECURITY.md](SECURITY.md) dosyalarına bakın. Lisans: [MIT](LICENSE).
+
+### Graphical first setup (desktop launcher)
+On Windows, create a private, user-owned parent directory first. The profile itself must not exist yet. From the released code directory, a desktop shortcut can call:
+```powershell
+./start-desktop.cmd "C:\path\to\private-parent\Finance" 4371
+```
+The first run opens the short-lived local account form; choose your own user name and password. Once created, the launcher opens normal sign-in at 127.0.0.1:4371. It never resets an existing profile or creates a sample account. The ordinary terminal setup remains available. Closing the launcher stops its local server.

@@ -1,0 +1,20 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zentra Finance · Hesap oluştur</title><link rel="icon" href="/mark.svg">
+<style nonce="@@NONCE@@">*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 42% 20%,#333d50,#141820 50%,#0b0d12);color:#f0f3fa;font:16px system-ui;padding:24px}main{width:min(420px,100%);border:1px solid #ffffff25;background:#222834c7;box-shadow:0 28px 100px #0009;border-radius:30px;padding:34px}img{display:block;margin:auto;width:60px;height:60px}h1{text-align:center;margin:15px 0 6px;font-size:27px}p{text-align:center;color:#cad0dc;min-height:1.5em;margin:0 0 20px}label{display:block;font-size:13px;margin:11px 0 4px}input,button{width:100%;border-radius:13px;padding:12px;border:1px solid #ffffff29;background:#10141d;color:inherit;font:inherit}button{margin-top:19px;background:#e6ecf9;color:#171d29;font-weight:650;cursor:pointer}button:disabled{opacity:.6}#status{margin:12px 0 0;text-align:left}input:focus-visible,button:focus-visible{outline:2px solid #c3d1f0;outline-offset:2px}</style></head><body><main><img src="/mark.svg" alt="Zentra"><h1>Hesabını oluştur</h1><p>Zentra Finance</p><form id="setup" autocomplete="off"><label for="username">Kullanıcı adı</label><input id="username" required maxlength="100"><label for="name">Görünen ad</label><input id="name" required maxlength="120"><label for="password">Parola</label><input id="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"><label for="confirmation">Parolayı doğrula</label><input id="confirmation" type="password" required minlength="10" maxlength="128" autocomplete="new-password"><button>Hesabı oluştur</button></form><p id="status" role="status"></p></main>
+<script nonce="@@NONCE@@">
+const key=location.hash.slice(1);
+history.replaceState(null,'',location.pathname);
+const form=document.querySelector('#setup'),status=document.querySelector('#status'),button=form.querySelector('button');
+if(!/^[a-f0-9]{64}$/.test(key)){button.disabled=true;status.textContent='Kurulum bağlantısı geçersiz. Zentra Finance kısayolundan tekrar açın.';}
+form.addEventListener('submit',async event=>{
+event.preventDefault();if(button.disabled)return;
+const fields=Object.fromEntries(['username','name','password','confirmation'].map(id=>[id,document.getElementById(id).value]));
+if(fields.password!==fields.confirmation){status.textContent='Parolalar eşleşmiyor.';return;}
+button.disabled=true;
+try{
+const r=await fetch('/setup',{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json','X-Zentra-Setup':key},body:JSON.stringify(fields)});
+if(r.status===201){form.reset();form.hidden=true;status.textContent='Hesap oluşturuldu. Giriş sayfası ayrı sekmede açılacak.';return;}
+status.textContent=r.status===400?'Bilgileri kontrol edip yeniden deneyin.':'Kurulum oturumu kapandı. Kısayoldan tekrar açın.';
+if(r.status===400)button.disabled=false;
+}catch{status.textContent='Kurulum sonucu doğrulanamadı. Zentra Finance kısayolundan tekrar açın.';}
+});
+</script></body></html>

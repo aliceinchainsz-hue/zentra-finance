@@ -36,7 +36,7 @@ export function assertFirstAdminEmpty(service) {
       service._all('PRAGMA foreign_key_check').length) throw firstAdminError('SETUP_NOT_EMPTY');
 }
 
-/** A local owner supplies the service through the new-profile CLI factory; no HTTP route exports this operation. */
+/** A local owner supplies the service through the validated new-profile factory; the normal application server has no setup route. */
 export function firstAdminSession(service, assertOwner) {
   if (!(service instanceof FinanceService) || typeof assertOwner !== 'function') throw firstAdminError('SETUP_STORAGE_UNAVAILABLE');
   let closed = false;
