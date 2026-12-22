@@ -1,5 +1,7 @@
 # Zentra Finance
 
+<img src="public/zentra-mark.svg" width="72" height="72" alt="Zentra logo">
+
 **Local-first, zero-dependency accounting and finance workbench built on Node.js and `node:sqlite`.**
 **Node.js ve `node:sqlite` üzerinde çalışan, yerel öncelikli ve sıfır bağımlılıklı muhasebe/finans uygulaması.**
 
@@ -8,7 +10,11 @@
 [![Node.js 24](https://img.shields.io/badge/node-%3E%3D24.15%20%3C25-339933.svg)](https://nodejs.org)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
-License: [MIT](LICENSE) · Version: `0.15.1` · Node.js `>=24.15.0 <25`
+License: [MIT](LICENSE) · Source version / Kaynak sürümü: `0.15.2` · Node.js `>=24.15.0 <25`
+
+**0.15.2:** The Windows desktop launcher opens the Zentra-branded first-account form for a new private profile, then opens normal sign-in. **Windows masaüstü başlatıcısı**, yeni özel profil için Zentra logolu ilk hesap formunu, ardından normal girişi açar. See [desktop setup](#graphical-first-setup-desktop-launcher).
+
+The previews below are from [release v0.15.1](https://github.com/aliceinchainsz-hue/zentra-finance/releases/tag/v0.15.1). / Aşağıdaki görseller v0.15.1 yayınına aittir.
 
 [English](#english) · [Türkçe](#türkçe)
 
@@ -252,3 +258,10 @@ dışındaki platformlarda otomatik olarak atlanır. CI, tam paketi Node 24 üze
 ### Katkı ve güvenlik
 
 [CONTRIBUTING.md](CONTRIBUTING.md) ve [SECURITY.md](SECURITY.md) dosyalarına bakın. Lisans: [MIT](LICENSE).
+
+### Graphical first setup (desktop launcher)
+On Windows, create a private, user-owned parent directory first. The profile itself must not exist yet. From the released code directory, a desktop shortcut can call:
+```powershell
+./start-desktop.cmd "C:\path\to\private-parent\Finance" 4371
+```
+The first run opens the short-lived local account form; choose your own user name and password. Once created, the launcher opens normal sign-in at 127.0.0.1:4371. It never resets an existing profile or creates a sample account. The ordinary terminal setup remains available. Closing the launcher stops its local server.
