@@ -14,6 +14,7 @@ let app,browser,runtime;
 try {
   if(process.platform==='win32'){
     const sid=spawnSync('whoami.exe',['/user','/fo','csv'],{encoding:'utf8'}).stdout.match(/S-1-5-(?:[0-9]+-)+[0-9]+/)[0];
+    assert.equal(spawnSync('icacls.exe',[root,'/setowner','*'+sid],{stdio:'ignore'}).status,0);
     assert.equal(spawnSync('icacls.exe',[root,'/inheritance:r','/grant:r','*'+sid+':(OI)(CI)F'],{stdio:'ignore'}).status,0);
   }
   const profile=join(root,'profile');

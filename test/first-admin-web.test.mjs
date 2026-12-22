@@ -11,6 +11,7 @@ test('loopback setup checks origin, token, payload, creates one admin and perman
   const root=mkdtempSync(join(tmpdir(),'http-enrollment-'));
   if (process.platform==='win32') {
     const sid=execFileSync('whoami.exe',['/user','/fo','csv'],{encoding:'utf8'}).match(/S-1-5-(?:[0-9]+-)+[0-9]+/)[0];
+    execFileSync('icacls.exe',[root,'/setowner','*'+sid],{stdio:'ignore'});
     execFileSync('icacls.exe',[root,'/inheritance:r','/grant:r','*'+sid+':(OI)(CI)F'],{stdio:'ignore'});
   }
   const profile=join(root,'profile'), gui=await startFirstAdminWeb(profile);
