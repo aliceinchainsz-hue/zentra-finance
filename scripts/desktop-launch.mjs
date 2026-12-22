@@ -14,12 +14,14 @@ function openBrowser(url) {
     : spawn(process.platform==='darwin'?'open':'xdg-open',[url],options);
   return new Promise((accept,reject)=>{ p.once('error',reject); p.once('exit',code=>code===0?accept():reject(new Error('BROWSER_UNAVAILABLE'))); });
 }
+export const createStartupReservation = () => createServer(socket => socket.destroy());
+
 export async function desktop(profile, port, { open = openBrowser } = {}) {
   if (!supportedRuntime(process.versions.node) || typeof profile!=='string' || !Number.isInteger(port) || port<1024 || port>65535) return 78;
   const db=resolve(profile,'finance.sqlite');
   if (!existsSync(db)) {
     if (!existsSync(dirname(resolve(profile)))) return 77;
-    const reservation=createServer();
+    const reservation=createStartupReservation();
     try { await new Promise((ok,fail)=>{reservation.once('error',fail);reservation.listen(port,'127.0.0.1',ok);}); }
     catch { console.error('Zentra Finance: bağlantı noktası dolu. Hesap oluşturulmadı.'); return 73; }
     try {
